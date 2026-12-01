@@ -36,7 +36,7 @@ services:
     # mit geänderter Konfiguration. Für eine exakte Version/Digest: `docker compose images traefik` auf
     # dem Server und hier eintragen (siehe docs/BETRIEBSHANDBUCH.md, 15.11.2026).
     # Images mit Version + Digest fest (16.11.2026), Updates per Dependabot-PR.
-    image: traefik:v3.7.19@sha256:aa942a00bce033c909bf1f7e861d93761be4b31a035f10d2410d33e38a8f41cf
+    image: traefik:v3.8.0@sha256:00c9734983e74ae35a1fc18eaee9e9da13f3dde95c4e45b3b8c3b60e0dbd2d17
     container_name: traefik
     restart: always
     logging: *default-logging
@@ -132,7 +132,7 @@ services:
   # Session-Cache
   # ─────────────────────────────────────────
   redis:
-    image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    image: redis:8.12.0-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
     container_name: redis
     restart: always
     logging: *default-logging
@@ -165,7 +165,7 @@ services:
   # ─────────────────────────────────────────
   mosquitto:
     # Version 2.1.2 (kein eigener Versions-Tag veröffentlicht, daher Tag "2" + Digest)
-    image: eclipse-mosquitto:2@sha256:75d6662dee52c947dc9dd9c29f1d8d7ffef78ddaf38001caa09755681e8bbc98
+    image: eclipse-mosquitto:2@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
     container_name: mosquitto
     restart: always
     logging: *default-logging
