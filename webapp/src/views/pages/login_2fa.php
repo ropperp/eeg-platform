@@ -1,4 +1,28 @@
 <?php
+// Design "Schlicht" (10.12.2026): ebene Seite statt Glas-Karte, siehe layouts/auth_schlicht.php.
+if (function_exists('platformDesign') && platformDesign() === 'schlicht') {
+    $pageTitle = 'Bestätigung (2FA)';
+    ob_start(); ?>
+        <h1>Bestätigung</h1>
+        <p class="ls-lead">Geben Sie den aktuellen 6-stelligen Code aus Ihrer Authenticator- bzw. Passwörter-App ein.</p>
+        <?php if (!empty($error)): ?>
+          <div class="ls-alert ls-alert-error" role="alert"><?= htmlspecialchars($error) ?></div>
+        <?php endif; ?>
+        <form method="post" action="/portal/login/2fa" class="ls-form">
+          <?= csrfField() ?>
+          <div class="ls-field">
+            <label for="code">6-stelliger Code</label>
+            <input type="text" id="code" name="code" required autofocus inputmode="numeric"
+                   autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="000000" class="ls-code">
+          </div>
+          <button type="submit" class="ls-btn">Bestätigen</button>
+        </form>
+        <p class="ls-back"><a href="/portal/login">Abbrechen</a></p>
+<?php
+    $authForm = ob_get_clean();
+    require __DIR__ . '/../layouts/auth_schlicht.php';
+    return;
+}
 // Neuer Look (Glas): gleiche dunkle Karte wie der Login, siehe layouts/auth_glass.php (14.11.2026).
 if (function_exists('platformDesign') && platformDesign() === 'glas') {
     $pageTitle = 'Bestätigung (2FA)';

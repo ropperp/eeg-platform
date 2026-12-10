@@ -605,13 +605,15 @@ function suggestMqttPassword() {
   <p style="color:var(--gray-600);font-size:.85rem;margin-bottom:1rem">
     Aussehen für alle: öffentliche Website (stromfueralle.at), Anmeldeseite und Portal
     (Plattform-Admin, Obmänner, Mitglieder). Inhalte und Funktionen bleiben gleich -- nur die
-    Optik ändert sich. Jederzeit zurückschaltbar; Hell/Dunkel gilt in beiden.
+    Optik ändert sich. Jederzeit zurückschaltbar; Hell/Dunkel gilt in allen.
+    „Schlicht“ ändert nur die Anmelde-Seiten, Portal und Website bleiben wie im klassischen Design.
   </p>
   <?php $currentDesign = $platformSettings['portal_design'] ?? 'klassisch'; ?>
   <form method="post" action="/admin/settings/design">
     <div class="design-choices">
       <?php foreach (['glas' => ['Neuer Look', 'Glas-Optik: schwebende, durchscheinende Flächen auf einem Blau-Türkis-Verlauf, runde Kacheln und Knöpfe.'],
-                      'klassisch' => ['Klassisch', 'Das bisherige, schlichte Dashboard in Weiß und Grün.']] as $key => [$label, $desc]): ?>
+                      'klassisch' => ['Klassisch', 'Das bisherige, schlichte Dashboard in Weiß und Grün.'],
+                      'schlicht' => ['Schlicht (nur Anmeldung)', 'Anmeldeseiten ohne Glas und Verläufe: Papierton, Serifenüberschrift, Strichzeichnung. Portal wie klassisch.']] as $key => [$label, $desc]): ?>
         <label class="design-choice">
           <input type="radio" name="portal_design" value="<?= $key ?>" <?= $currentDesign === $key ? 'checked' : '' ?>>
           <span class="design-preview design-preview-<?= $key ?>" aria-hidden="true">

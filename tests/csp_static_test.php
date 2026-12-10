@@ -80,7 +80,7 @@ test('CSP: nginx setzt keine eigene CSP mehr (zwei Header würden geschnitten)',
 });
 
 test('CSP: ui-actions.js wird von allen drei Layouts geladen', function () {
-    foreach (['base', 'portal', 'auth_glass'] as $l) {
+    foreach (['base', 'portal', 'auth_glass', 'auth_schlicht'] as $l) {
         assertContains('/assets/js/ui-actions.js', file_get_contents(__DIR__ . "/../webapp/src/views/layouts/{$l}.php"), $l);
     }
 });

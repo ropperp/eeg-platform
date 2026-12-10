@@ -211,6 +211,16 @@ bleibt bis zur Freigabe zum Löschen bestehen.
 **Fehler/Lehre:** Die CI auf PHP 8.4 (Deprecations = Fehler) lehnte meinen neuen Passkey-Test ab: `string $x = null`
 ist ab 8.4 veraltet (`?string $x = null` schreiben). Ich hatte die drei PRs gemerged, bevor die CI lief -- lokal
 läuft nur PHP 8.3, der Fehler zeigte sich deshalb nur dort. Nach dem Merge den CI-Lauf auf `main` immer prüfen.
+10.12.: Der Glas-Login wirkt "nach KI" (Rückmeldung aus dem Umfeld). Typische KI-Merkmale recherchiert
+(Glas, Verläufe, Leuchten, Icons in Feldern, alles mittig, Standard-Schriftgrößen) und echte Login-Seiten
+(GitHub, Basecamp) als Gegenbeispiel angesehen. Daraus ein drittes Design „Schlicht“: Papierton, Formular
+ohne Karte linksbündig, Serifenüberschrift, Strichzeichnung (Häuser mit Leitung), hell/dunkel; für Login,
+Passwort vergessen, neues Passwort und 2FA, mit Passkey-Knopf; Portal bleibt klassisch. Auswahl im Design-Reiter
+(`migrate_20261210.sql`, App-API). Optik per Playwright (Desktop, Handy, dunkel) geprüft; echte Anmeldung gegen
+die Datenbank war in dieser Sitzung nicht möglich (keine Test-Datenbank mehr vorhanden).
+**Fehler/Lehre:** Zwei Optikfehler fielen erst im Screenshot auf: die Logo-PNG hat weißen Grund (auf Papierton
+ein weißer Kasten -> `mix-blend-mode: multiply`), und `app.css` färbt jedes `<footer>` global dunkel ein -- in
+einem eigenen Layout lieber ein neutrales Element nehmen oder die Regel bewusst überschreiben.
 
 ## 2026-11-08 00:10 — Claude Code — Claude Opus 5.5
 **Auftrag:** Strukturierter Auftrag (Datei, Stand 07.11.2026) zu Rechtsdokumenten und

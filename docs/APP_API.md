@@ -791,8 +791,8 @@ Body: `{"esp_offline_after_minutes": 5}`.
 
 ### POST /api/v1/admin/settings/design
 
-Body: `{"portal_design": "glas"|"klassisch"}` -- Portal-Design der ganzen Plattform
-(„Neuer Look“ bzw. bisheriges Design). 400 bei anderem Wert. Aktueller Wert als
+Body: `{"portal_design": "glas"|"klassisch"|"schlicht"}` -- Portal-Design der ganzen Plattform
+(„Neuer Look“, bisheriges Design bzw. „Schlicht“ = nur andere Anmeldeseiten). 400 bei anderem Wert. Aktueller Wert als
 `portal_design` in `GET /api/v1/admin/settings`.
 
 ### POST /api/v1/admin/settings/apns

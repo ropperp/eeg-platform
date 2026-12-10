@@ -217,18 +217,30 @@ function platformDesign(): string
         } catch (\Throwable $e) {
             $design = 'klassisch';
         }
-        if (!in_array($design, ['klassisch', 'glas'], true)) $design = 'klassisch';
+        if (!in_array($design, PLATFORM_DESIGNS, true)) $design = 'klassisch';
     }
     return $design;
+}
+
+/**
+ * Verfügbare Designs. 'schlicht' (10.12.2026) betrifft nur die Anmelde-Seiten (Login, Passwort
+ * vergessen, neues Passwort, 2FA); Portal und Website bleiben dabei wie im klassischen Design.
+ */
+const PLATFORM_DESIGNS = ['klassisch', 'glas', 'schlicht'];
+
+/** Datei der Login-Seite zum aktuellen Design (pages/login*.php). */
+function loginViewFile(): string
+{
+    return ['glas' => 'login_glass.php', 'schlicht' => 'login_schlicht.php'][platformDesign()] ?? 'login.php';
 }
 
 /** Design umstellen (Web-Formular und App-API). */
 function savePlatformDesign(string $design, string $via): bool
 {
-    if (!in_array($design, ['klassisch', 'glas'], true)) return false;
+    if (!in_array($design, PLATFORM_DESIGNS, true)) return false;
     DB::execute('UPDATE platform_settings SET portal_design = ?, updated_at = now() WHERE id = 1', [$design]);
     logAudit(null, 'platform_settings.update', 'platform_settings', null,
-        'Portal-Design' . $via . ' auf „' . ($design === 'glas' ? 'Neuer Look (Glas)' : 'Klassisch') . '“ umgestellt');
+        'Portal-Design' . $via . ' auf „' . (['glas' => 'Neuer Look (Glas)', 'schlicht' => 'Schlicht'][$design] ?? 'Klassisch') . '“ umgestellt');
     return true;
 }
 

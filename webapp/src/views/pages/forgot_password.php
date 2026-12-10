@@ -1,4 +1,28 @@
 <?php
+// Design "Schlicht" (10.12.2026): ebene Seite statt Glas-Karte, siehe layouts/auth_schlicht.php.
+if (function_exists('platformDesign') && platformDesign() === 'schlicht') {
+    $pageTitle = 'Passwort zurücksetzen';
+    ob_start(); ?>
+        <h1>Passwort vergessen?</h1>
+        <p class="ls-lead">Geben Sie Ihre E-Mail-Adresse ein. Sie erhalten einen Link, über den Sie ein neues Passwort festlegen.</p>
+        <?php if (!empty($success)): ?>
+          <div class="ls-alert ls-alert-ok" role="status"><?= htmlspecialchars($success) ?></div>
+        <?php else: ?>
+          <form method="post" action="/portal/forgot-password" class="ls-form">
+            <?= csrfField() ?>
+            <div class="ls-field">
+              <label for="email">E-Mail-Adresse</label>
+              <input type="email" id="email" name="email" required autofocus autocomplete="username">
+            </div>
+            <button type="submit" class="ls-btn">Link senden</button>
+          </form>
+        <?php endif; ?>
+        <p class="ls-back"><a href="/portal/login">← Zurück zur Anmeldung</a></p>
+<?php
+    $authForm = ob_get_clean();
+    require __DIR__ . '/../layouts/auth_schlicht.php';
+    return;
+}
 // Neuer Look (Glas): gleiche dunkle Karte wie der Login, siehe layouts/auth_glass.php (14.11.2026).
 if (function_exists('platformDesign') && platformDesign() === 'glas') {
     $pageTitle = 'Passwort zurücksetzen';
