@@ -22,7 +22,7 @@ $router->get('/portal/login', function () {
     if (Services::keycloakAuth()->showOutageNotice()) {
         $notice = 'Der Anmeldedienst ist gerade nicht erreichbar. Sie können sich hier wie gewohnt anmelden.';
     }
-    require ROOT . '/src/views/pages/' . (platformDesign() === 'glas' ? 'login_glass.php' : 'login.php');
+    require ROOT . '/src/views/pages/' . loginViewFile();
 });
 
 // Bisherige Anmeldung (Formular, 2FA, Passkey): bei AUTH_PROVIDER=keycloak nur, solange Keycloak nicht
@@ -50,14 +50,14 @@ $router->post('/portal/login', function () {
     // keine Rückschlüsse zulässt (z.B. ob die E-Mail überhaupt existiert).
     if (RateLimiter::isLoginBlocked($email)) {
         $error = 'Zu viele Fehlversuche. Bitte in 15 Minuten erneut versuchen.';
-        require ROOT . '/src/views/pages/' . (platformDesign() === 'glas' ? 'login_glass.php' : 'login.php');
+        require ROOT . '/src/views/pages/' . loginViewFile();
         exit;
     }
     $user = Auth::checkPassword($email, $password);
     if (!$user) {
         RateLimiter::registerLoginFailure($email);
         $error = 'E-Mail oder Passwort falsch.';
-        require ROOT . '/src/views/pages/' . (platformDesign() === 'glas' ? 'login_glass.php' : 'login.php');
+        require ROOT . '/src/views/pages/' . loginViewFile();
         exit;
     }
     RateLimiter::resetLoginAttempts($email);

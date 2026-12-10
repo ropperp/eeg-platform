@@ -2413,7 +2413,7 @@ $router->post('/api/v1/admin/settings/design', function () {
     $body = jsonBody();
     if (!savePlatformDesign((string)($body['portal_design'] ?? ''), ' über die App')) {
         http_response_code(400);
-        echo json_encode(['error' => "portal_design muss 'klassisch' oder 'glas' sein."]);
+        echo json_encode(['error' => "portal_design muss 'klassisch', 'glas' oder 'schlicht' sein."]);
         return;
     }
     echo json_encode(['status' => 'ok']);

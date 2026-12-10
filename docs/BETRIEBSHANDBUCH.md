@@ -1660,3 +1660,14 @@ docker compose up -d --build
 > Volume). Admin → „Statuten-Einladungen“ → Testeinladung anlegen, Link im privaten Fenster öffnen, Fragebogen
 > ausfüllen, „Statuten erzeugen“, alle drei PDFs öffnen, Einladung danach widerrufen.
 
+
+> **Einmalig nach dem Update vom 10.12.2026 -- Design „Schlicht“**:
+> ```bash
+> cd /opt/eeg-platform && git pull origin main
+> docker compose exec -T timescaledb psql -U eeg -d eeg_platform < database/migrate_20261210.sql   # erlaubt 'schlicht', idempotent
+> docker compose up -d --build webapp
+> ```
+> Danach als Platform-Admin unter Einstellungen → Design „Schlicht (nur Anmeldung)“ wählen und im
+> Privatfenster `/portal/login`, „Passwort vergessen“ und 2FA ansehen. Ohne die Migration lehnt die Datenbank
+> den Wert ab (Fehlermeldung beim Übernehmen); die anderen Designs laufen unverändert. Rückfall: im selben
+> Reiter wieder „Neuer Look“ oder „Klassisch“ wählen.

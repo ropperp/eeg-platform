@@ -19,6 +19,19 @@ getesteter Stand deployen oder dorthin zurückrollen (siehe „Bestimmte Version
 ## [Unreleased]
 Änderungen, die noch keinem Versions-Tag zugeordnet sind, sammeln sich hier.
 
+### Drittes Design „Schlicht“: Anmeldeseiten ohne KI-Optik (10.12.2026)
+- **Anlass:** Der Glas-Login wirkt „nach KI“ (Fabian). Typische Merkmale: Glas-Karte, Verläufe, Leuchten,
+  Icons in den Feldern, alles mittig. Als Gegenentwurf gibt es jetzt ein drittes Design **Schlicht**
+  (Admin → Einstellungen → Design).
+- **Look:** Papierton statt Blauverlauf, Formular direkt auf der Seite (keine Karte), linksbündig, Serifen-
+  überschrift (Systemschrift, kein Webfont), deutliche Feldrahmen ohne Icons, Knopf in Logo-Grün, daneben eine
+  Strichzeichnung (Häuser mit gemeinsamer Leitung). Hell/Dunkel automatisch (Systemeinstellung bzw. Umschalter).
+  „Noch keinen Zugang?“ ist ein sachlicher Absatz mit Link zur Beitrittserklärung statt einer Dreh-Karte.
+- **Umfang:** Login, Passwort vergessen, neues Passwort, 2FA-Bestätigung, auch mit Passkey-Knopf. Portal und
+  Website bleiben wie im klassischen Design. Neu: `layouts/auth_schlicht.php`, `pages/login_schlicht.php`,
+  `assets/css/login-schlicht.css`, `migrate_20261210.sql` (Erweiterung der Design-Auswahl), App-API
+  `portal_design` akzeptiert `schlicht`.
+
 ## [0.11.1] – 2026-11-22
 
 ### Statuten-Generator: Deckblatt und Inhaltsverzeichnis

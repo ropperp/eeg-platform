@@ -1,0 +1,141 @@
+/* ─── Anmelde-Seiten im Design "Schlicht" (layouts/auth_schlicht.php, Patrick 10.12.2026) ─────────
+   Gegenentwurf zum Glas-Look, der "nach KI" aussieht. Regeln, nach denen das hier gebaut ist:
+   - ebene Farben statt Verläufen, kein Leuchten, kein Weichzeichner, keine Glas-Karte
+   - Formular steht direkt auf der Seite (keine schwebende Karte), linksbündig, nicht mittig
+   - keine Icons in Eingabefeldern, kleine Rundungen, ein deutlicher Rahmen um jedes Feld
+   - Überschrift in Serifenschrift (Systemschrift, kein Webfont -- CSP erlaubt nur 'self'),
+     Fließtext in der Systemschrift
+   - eine einzige Zeichnung (Häuser mit Leitung = Energiegemeinschaft) in Strichstärke wie ein Plan
+   Kontrast (hell): Text #1c2522 auf #f5f2ea ≈ 14:1, Grau #566159 ≈ 5,6:1, Knopf weiß auf #0e6b44 ≈ 6,6:1.
+   Kontrast (dunkel): Text #e9ece8 auf #141a17 ≈ 14:1, Knopf #0b1a13 auf #4cc994 ≈ 8:1. */
+
+.ls-body {
+  --paper: #f5f2ea;
+  --field: #fff;
+  --ink: #1c2522;
+  --muted: #566159;
+  --rule: #cdc7b8;
+  --edge: #7d857c;
+  --accent: #0e6b44;
+  --accent-hover: #0a5535;
+  --on-accent: #fff;
+  --err-bg: #fbecea;
+  --err: #a3221a;
+  --ok-bg: #e7f1ea;
+  --ok: #0e6b44;
+  --draw: #1c2522;
+  --draw-fill: #dfe9e0;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+html[data-theme="dark"] .ls-body {
+  --paper: #141a17; --field: #1c2420; --ink: #e9ece8; --muted: #a1ada5; --rule: #34403a;
+  --edge: #6d7a72; --accent: #4cc994; --accent-hover: #6bd8a8; --on-accent: #0b1a13;
+  --err-bg: #3a1f1d; --err: #ffb4ac; --ok-bg: #173225; --ok: #8fe0b8;
+  --draw: #d9dfdb; --draw-fill: #22332a;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .ls-body {
+    --paper: #141a17; --field: #1c2420; --ink: #e9ece8; --muted: #a1ada5; --rule: #34403a;
+    --edge: #6d7a72; --accent: #4cc994; --accent-hover: #6bd8a8; --on-accent: #0b1a13;
+    --err-bg: #3a1f1d; --err: #ffb4ac; --ok-bg: #173225; --ok: #8fe0b8;
+    --draw: #d9dfdb; --draw-fill: #22332a;
+  }
+}
+
+.ls-page { min-height: 100vh; display: flex; flex-direction: column; box-sizing: border-box; padding: 0 clamp(1.1rem, 5vw, 3.5rem); max-width: 70rem; margin: 0 auto; }
+
+.ls-head { padding: 1.6rem 0 1.1rem; border-bottom: 1px solid var(--rule); }
+.ls-logo { display: inline-block; line-height: 0; }
+.ls-logo img { height: 2.1rem; width: auto; display: block; }
+.ls-logo-light { mix-blend-mode: multiply; } /* die PNG hat weißen Grund -> auf dem Papierton nicht als Kasten sichtbar */
+.ls-logo-dark { display: none !important; }
+html[data-theme="dark"] .ls-logo-light { display: none !important; }
+html[data-theme="dark"] .ls-logo-dark { display: block !important; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .ls-logo-light { display: none !important; }
+  html:not([data-theme="light"]) .ls-logo-dark { display: block !important; }
+}
+
+/* Zwei ungleiche Spalten: Formular links, Zeichnung rechts, oben ausgerichtet (nicht zentriert) */
+.ls-main {
+  flex: 1; display: grid; grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+  gap: clamp(2rem, 7vw, 6rem); align-items: start; padding: clamp(2rem, 9vh, 5.5rem) 0 3rem;
+}
+.ls-main-single { grid-template-columns: minmax(0, 25rem); }
+.ls-col { min-width: 0; }
+
+.ls-col h1 {
+  margin: 0 0 .5rem; font: 400 2.35rem/1.1 Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  letter-spacing: -.01em; color: var(--ink);
+}
+.ls-lead { margin: 0 0 1.75rem; color: var(--muted); font-size: .98rem; }
+
+.ls-form label { display: block; font-weight: 600; font-size: .92rem; margin: 0 0 .3rem; color: var(--ink); }
+.ls-form .ls-labelrow { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.ls-form .ls-labelrow a { font-size: .88rem; }
+.ls-form .ls-field { margin-bottom: 1.1rem; }
+.ls-form input[type="email"], .ls-form input[type="password"], .ls-form input[type="text"] {
+  box-sizing: border-box; width: 100%; height: 2.9rem; padding: 0 .8rem; margin: 0;
+  font: inherit; color: var(--ink); background: var(--field);
+  border: 1px solid var(--edge); border-radius: 3px; box-shadow: none;
+}
+.ls-form input::placeholder { color: var(--muted); opacity: .75; }
+.ls-form input:focus { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--ink); }
+.ls-form .pw-field-wrap { position: relative; }
+.ls-form .pw-toggle-btn { color: var(--muted); }
+.ls-form .pw-toggle-btn:hover { color: var(--ink); background: transparent; }
+.ls-form input.ls-code { font-size: 1.5rem; letter-spacing: .4em; text-align: center; font-variant-numeric: tabular-nums; }
+
+.ls-btn {
+  display: inline-block; box-sizing: border-box; min-width: 9.5rem; height: 2.9rem; padding: 0 1.6rem;
+  font: inherit; font-weight: 600; text-align: center; line-height: 2.9rem; text-decoration: none;
+  color: var(--on-accent); background: var(--accent); border: 1px solid var(--accent);
+  border-radius: 3px; cursor: pointer; box-shadow: none;
+}
+.ls-btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
+.ls-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.ls-btn:disabled { opacity: .55; cursor: default; }
+.ls-btn-line { color: var(--ink); background: transparent; border-color: var(--edge); }
+.ls-btn-line:hover { color: var(--ink); background: transparent; border-color: var(--ink); }
+
+.ls-col a { color: var(--accent); text-underline-offset: .15em; }
+.ls-col a:hover { text-decoration-thickness: 2px; }
+.ls-btn, .ls-btn:hover { text-decoration: none; }
+
+.ls-alert { margin: 0 0 1.2rem; padding: .7rem .9rem; font-size: .93rem; border-left: 4px solid; border-radius: 0 3px 3px 0; }
+.ls-alert-error { background: var(--err-bg); border-color: var(--err); color: var(--err); }
+.ls-alert-ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.ls-inline-msg { min-height: 1.3em; margin: .6rem 0 0; font-size: .9rem; color: var(--err); }
+
+.ls-or { display: flex; align-items: center; gap: .8rem; margin: 1.6rem 0 1.1rem; color: var(--muted); font-size: .88rem; }
+.ls-or::before, .ls-or::after { content: ''; flex: 1; border-top: 1px solid var(--rule); }
+
+/* "Noch keinen Zugang?" -- sachlicher Absatz unter einer Linie, ohne Karte */
+.ls-aside { margin-top: 2.2rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); font-size: .93rem; color: var(--muted); }
+.ls-aside strong { color: var(--ink); }
+.ls-aside p { margin: 0 0 .5rem; }
+.ls-back { margin-top: 1.6rem; font-size: .93rem; }
+
+/* Zeichnung */
+.ls-figure { margin: 0; padding-top: .5rem; }
+.ls-draw { display: block; width: 100%; height: auto; max-width: 34rem; }
+.ls-draw .g-line, .ls-draw .g-wire, .ls-draw .g-sun { fill: none; stroke: var(--draw); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ls-draw .g-panel { fill: var(--draw-fill); stroke: var(--draw); stroke-width: 2; stroke-linejoin: round; }
+.ls-draw .g-sun { stroke: var(--accent); }
+.ls-draw .g-wire { stroke: var(--accent); stroke-width: 2.5; }
+.ls-draw .g-dot { fill: var(--accent); }
+.ls-figure figcaption { margin-top: 1rem; max-width: 28rem; color: var(--muted); font: italic 1.02rem/1.5 Georgia, "Iowan Old Style", Palatino, serif; }
+
+.ls-foot { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; padding: 1.2rem 0 1.6rem; border-top: 1px solid var(--rule); font-size: .85rem; color: var(--muted); }
+.ls-foot a { color: var(--muted); }
+.ls-foot a:hover { color: var(--ink); }
+
+@media (max-width: 860px) {
+  .ls-main { grid-template-columns: minmax(0, 1fr); padding-top: 2rem; }
+  .ls-figure { display: none; }
+  .ls-col h1 { font-size: 2rem; }
+  .ls-btn:not(.ls-btn-inline) { width: 100%; }
+}
