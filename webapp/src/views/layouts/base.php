@@ -44,6 +44,9 @@
   <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('/assets/css/app.css')) ?>">
+  <?php if ($siteDesign === 'schlicht'): ?>
+  <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('/assets/css/schlicht.css')) ?>">
+  <?php endif; ?>
   <?php if ($siteDesign === 'glas'): ?>
   <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('/assets/css/site-glass.css')) ?>">
   <?php endif; ?>

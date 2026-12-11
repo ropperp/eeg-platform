@@ -19,6 +19,14 @@ getesteter Stand deployen oder dorthin zurückrollen (siehe „Bestimmte Version
 ## [Unreleased]
 Änderungen, die noch keinem Versions-Tag zugeordnet sind, sammeln sich hier.
 
+### Design „Schlicht“ jetzt für die ganze Plattform (11.12.2026)
+- Das Design „Schlicht“ (bisher nur Anmeldeseiten) gilt jetzt auch für die öffentliche Website und für Portal und
+  Verwaltung (Obmann, Mitglied, Platform-Admin): Papierton, flache Flächen mit 1-px-Linien, Serifenüberschriften,
+  Logo-Grün, Seitenleiste mit grünem Balken beim aktiven Eintrag, Startseiten-Kopf mit Strichzeichnung. Hell und
+  dunkel. Technik: `assets/css/schlicht.css` (überschreibt nur Farbvariablen und einzelne Bauteile aus `app.css`),
+  wird in `layouts/base.php` und `layouts/portal.php` nur bei aktivem Design geladen. Keine neue Migration; Umschalten
+  unter Admin → Einstellungen → Design, „Klassisch“ und „Neuer Look“ bleiben unverändert.
+
 ### Keycloak-Anmeldeseite im Design „Schlicht“ (11.12.2026)
 - Die Anmeldeseite `auth.<DOMAIN>` (Keycloak-Theme `stromfueralle`) war noch im blauen Glas-Look. Jetzt schlichte
   Optik wie das Portal: Papierton, schmale Spalte mittig auf der Seite ohne Karte, Serifenüberschrift, Knopf in

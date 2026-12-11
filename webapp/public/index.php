@@ -223,8 +223,8 @@ function platformDesign(): string
 }
 
 /**
- * Verfügbare Designs. 'schlicht' (10.12.2026) betrifft nur die Anmelde-Seiten (Login, Passwort
- * vergessen, neues Passwort, 2FA); Portal und Website bleiben dabei wie im klassischen Design.
+ * Verfügbare Designs. 'schlicht' (10.12.2026 Anmeldung, 11.12.2026 auch Website und Portal/
+ * Verwaltung per assets/css/schlicht.css) = Papierton, flache Flächen, Serifenüberschriften.
  */
 const PLATFORM_DESIGNS = ['klassisch', 'glas', 'schlicht'];
 
