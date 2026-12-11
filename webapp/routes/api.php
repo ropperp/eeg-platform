@@ -2176,6 +2176,7 @@ $router->get('/api/v1/admin/settings', function () {
             'test_mode'                  => !empty($platformSettings['test_mode']),
             'esp_offline_after_minutes'  => (int)($platformSettings['esp_offline_after_minutes'] ?? 5),
             'portal_design'              => $platformSettings['portal_design'] ?? 'klassisch',
+            'hero_banner'                => !in_array($platformSettings['hero_banner'] ?? true, [false, 'f', 0, '0', 'false'], true),
         ] : null,
         'mqtt' => $mqtt ? [
             'mqtt_user'          => $mqtt['mqtt_user'],
@@ -2413,9 +2414,10 @@ $router->post('/api/v1/admin/settings/design', function () {
     $body = jsonBody();
     if (!savePlatformDesign((string)($body['portal_design'] ?? ''), ' über die App')) {
         http_response_code(400);
-        echo json_encode(['error' => "portal_design muss 'klassisch', 'glas' oder 'schlicht' sein."]);
+        echo json_encode(['error' => "portal_design muss 'klassisch', 'glas', 'schlicht' oder 'modern' sein."]);
         return;
     }
+    if (array_key_exists('hero_banner', $body)) saveHeroBanner(!empty($body['hero_banner']), ' über die App');
     echo json_encode(['status' => 'ok']);
 });
 

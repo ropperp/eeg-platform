@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <?php $siteDesign = function_exists('platformDesign') ? platformDesign() : 'klassisch'; // Admin -> Einstellungen -> Design ?>
-<html lang="de" data-design="<?= $siteDesign ?>">
+<html lang="de" data-design="<?= $siteDesign ?>" data-hero="<?= (function_exists('heroBannerEnabled') && !heroBannerEnabled()) ? 'aus' : 'an' ?>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -46,6 +46,9 @@
   <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('/assets/css/app.css')) ?>">
   <?php if ($siteDesign === 'schlicht'): ?>
   <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('/assets/css/schlicht.css')) ?>">
+  <?php endif; ?>
+  <?php if ($siteDesign === 'modern'): ?>
+  <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('/assets/css/modern.css')) ?>">
   <?php endif; ?>
   <?php if ($siteDesign === 'glas'): ?>
   <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('/assets/css/site-glass.css')) ?>">

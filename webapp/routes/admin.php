@@ -656,6 +656,7 @@ $router->post('/admin/settings/design', function () {
         header('Location: /admin/mail-settings?error=' . urlencode('Unbekanntes Design.') . '#design');
         exit;
     }
+    saveHeroBanner(!empty($_POST['hero_banner']), '');
     header('Location: /admin/mail-settings?success=1#design');
     exit;
 });
