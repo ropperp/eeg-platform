@@ -16,7 +16,7 @@
   --pf-v5-global--BackgroundColor--100: #f5f2ea;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root, html.pf-v5-theme-dark {
     --sfa-paper: #141a17; --sfa-field: #1c2420; --sfa-ink: #e9ece8; --sfa-muted: #a1ada5;
     --sfa-rule: #34403a; --sfa-edge: #6d7a72; --sfa-accent: #4cc994; --sfa-accent-hover: #6bd8a8;
     --sfa-on-accent: #0b1a13; --sfa-err: #ffb4ac; --sfa-err-bg: #3a1f1d;
@@ -35,18 +35,17 @@ html.login-pf, body#keycloak-bg, .pf-v5-c-login {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-/* Eine Spalte, linksbündig wie im Portal (statt PatternFlys mittiger Karte) */
+/* Eine schmale Spalte, mittig auf der Seite, ohne Karte */
 .pf-v5-c-login { display: block; padding: 0 clamp(1.1rem, 5vw, 3.5rem); }
 .pf-v5-c-login__container {
-  display: block; width: auto; max-width: 25rem; padding: 0;
-  margin: 0 0 0 max(0px, calc((100vw - 70rem) / 2));
+  display: block; width: 100%; max-width: 25rem; padding: 0; margin: 0 auto;
 }
 
-/* Kopf: Logo links, darunter eine feine Linie über die ganze Breite */
+/* Kopf: Logo mittig, darunter eine feine Linie über die Spaltenbreite */
 .pf-v5-c-login__header { padding: 1.6rem 0 0; margin: 0; }
 #kc-header-wrapper {
-  font-size: 0; height: 2.1rem; width: 10rem; margin: 0; padding: 0;
-  background: url("../img/logo.png") left center / contain no-repeat;
+  font-size: 0; height: 2.1rem; width: 100%; margin: 0; padding: 0;
+  background: url("../img/logo.png") center / contain no-repeat;
   mix-blend-mode: multiply; /* die PNG hat weißen Grund */
 }
 @media (prefers-color-scheme: dark) {
@@ -54,15 +53,16 @@ html.login-pf, body#keycloak-bg, .pf-v5-c-login {
 }
 .pf-v5-c-login__header::after {
   content: ''; display: block; margin-top: 1.1rem; border-bottom: 1px solid var(--sfa-rule);
-  width: calc(100vw - 2 * clamp(1.1rem, 5vw, 3.5rem)); max-width: 63rem;
 }
 
-/* Formular direkt auf der Seite, keine Karte */
-.pf-v5-c-login__main { background: transparent; box-shadow: none; border: 0; margin: clamp(2rem, 9vh, 5.5rem) 0 0; max-width: none; }
+/* Formular direkt auf der Seite, keine Karte (auch Keycloaks blauer Streifen oben entfällt) */
+.pf-v5-c-login__main::before, .pf-v5-c-login__main::after, .pf-v5-c-login__main-header { border: 0 !important; box-shadow: none !important; }
+.pf-v5-c-login__main::before, .pf-v5-c-login__main::after { display: none; }
+.pf-v5-c-login__main { background: transparent; box-shadow: none; border: 0 !important; border-block-start: 0 !important; margin: clamp(2rem, 9vh, 5.5rem) 0 0; max-width: none; }
 .pf-v5-c-login__main-header, .pf-v5-c-login__main-body, .pf-v5-c-login__main-footer { background: transparent; padding: 0; }
-.pf-v5-c-login__main-header { margin-bottom: 1.2rem; }
+.pf-v5-c-login__main-header { display: block; margin-bottom: 1.2rem; text-align: center; }
 #kc-page-title {
-  margin: 0; color: var(--sfa-ink); font: 400 2.35rem/1.1 Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  margin: 0; text-align: center; color: var(--sfa-ink); font: 400 2.35rem/1.1 Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
   letter-spacing: -.01em;
 }
 .pf-v5-c-login__main-header .pf-v5-c-title { --pf-v5-c-title--m-3xl--FontSize: 2.35rem; }
@@ -114,7 +114,7 @@ a, .pf-v5-c-login__main-footer-links-item a { color: var(--sfa-accent); text-und
 a:hover, a:focus { color: var(--sfa-accent-hover); text-decoration-thickness: 2px; }
 
 /* Links zum Portal (login.ftl, Abschnitt info) */
-#sfa-links { display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; font-size: .93rem; color: var(--sfa-muted); }
+#sfa-links { display: flex; flex-direction: column; gap: .5rem; align-items: center; text-align: center; font-size: .93rem; color: var(--sfa-muted); }
 #sfa-links a { color: var(--sfa-accent); }
 
 /* Meldungen: Balken links statt Karte */
@@ -122,7 +122,8 @@ a:hover, a:focus { color: var(--sfa-accent-hover); text-decoration-thickness: 2p
 .pf-v5-c-alert.pf-m-inline * { color: var(--sfa-err); }
 
 @media (max-width: 860px) {
-  .pf-v5-c-login__container { margin-left: 0; max-width: none; }
   .pf-v5-c-button.pf-m-block { width: 100%; }
   #kc-page-title { font-size: 2rem; }
 }
+
+input[type="checkbox"], input[type="radio"] { accent-color: var(--sfa-accent); }

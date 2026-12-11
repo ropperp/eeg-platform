@@ -20,9 +20,10 @@ getesteter Stand deployen oder dorthin zurückrollen (siehe „Bestimmte Version
 Änderungen, die noch keinem Versions-Tag zugeordnet sind, sammeln sich hier.
 
 ### Keycloak-Anmeldeseite im Design „Schlicht“ (11.12.2026)
-- Die Anmeldeseite `auth.<DOMAIN>` (Keycloak-Theme `stromfueralle`) war noch im blauen Glas-Look. Jetzt dieselbe
-  schlichte Optik wie die Portal-Anmeldung: Papierton, Formular linksbündig ohne Karte, Serifenüberschrift,
-  Knopf in Logo-Grün, hell/dunkel nach Systemeinstellung; Titel „Anmelden“ statt „Willkommen zurück“.
+- Die Anmeldeseite `auth.<DOMAIN>` (Keycloak-Theme `stromfueralle`) war noch im blauen Glas-Look. Jetzt schlichte
+  Optik wie das Portal: Papierton, schmale Spalte mittig auf der Seite ohne Karte, Serifenüberschrift, Knopf in
+  Logo-Grün, hell/dunkel nach Systemeinstellung; Titel „Anmelden“ statt „Willkommen zurück“. Keycloaks blauer
+  Streifen über dem Titel und blaue Akzente im Dunkelmodus entfallen.
 - Nur Theme-Dateien (`keycloak/themes/stromfueralle/login/`), keine Realm-Änderung. Nach dem Update den
   Keycloak-Container neu bauen (`docker compose up -d --build keycloak`).
 
