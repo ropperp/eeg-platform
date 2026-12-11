@@ -228,6 +228,7 @@ PatternFly 5 aus npm im Browser geprüft; echtes Keycloak lief hier nicht.
 Design-Änderung zuerst `grep` nach den Farbwerten über das ganze Repo (hier: Keycloak-Theme).
 
 **Nachtrag 11.12. (Design Schlicht für alles):** Das Design „Schlicht“ gilt jetzt auch für Website und Portal/Verwaltung (`assets/css/schlicht.css`, nur bei aktivem Design geladen, hell/dunkel, Hero-Strichzeichnung). Per Playwright-Screenshots gegen lokale Test-DB geprüft (Website, Obmann, Mitglied, Admin, Dunkel, Mobil).
+**Nachtrag 11.12. (Design Modern, Hero-Schalter):** Viertes Design „Modern“ (`assets/css/modern.css`: tiefgrüne Seitenleiste, kräftige Typografie, Sonnengelb als einziger Akzent) und Schalter „Hero-Banner“ (`platform_settings.hero_banner`, alle Designs; Schlicht zeigt bei „an“ wieder das Foto). Migration `migrate_20261211.sql`. Per Screenshots geprüft (hell/dunkel, mobil, mit/ohne Banner).
 
 ## 2026-11-08 00:10 — Claude Code — Claude Opus 5.5
 **Auftrag:** Strukturierter Auftrag (Datei, Stand 07.11.2026) zu Rechtsdokumenten und

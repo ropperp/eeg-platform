@@ -606,14 +606,15 @@ function suggestMqttPassword() {
     Aussehen für alle: öffentliche Website (stromfueralle.at), Anmeldeseite und Portal
     (Plattform-Admin, Obmänner, Mitglieder). Inhalte und Funktionen bleiben gleich -- nur die
     Optik ändert sich. Jederzeit zurückschaltbar; Hell/Dunkel gilt in allen.
-    „Schlicht“ gilt für alles: Website, Anmeldung, Portal und Verwaltung (Papierton, flache Flächen, Serifenüberschriften).
+    Jedes Design gilt für alles: Website, Anmeldung, Portal und Verwaltung. Der Hero-Banner lässt sich unabhängig vom Design ein- und ausschalten.
   </p>
   <?php $currentDesign = $platformSettings['portal_design'] ?? 'klassisch'; ?>
   <form method="post" action="/admin/settings/design">
     <div class="design-choices">
       <?php foreach (['glas' => ['Neuer Look', 'Glas-Optik: schwebende, durchscheinende Flächen auf einem Blau-Türkis-Verlauf, runde Kacheln und Knöpfe.'],
                       'klassisch' => ['Klassisch', 'Das bisherige, schlichte Dashboard in Weiß und Grün.'],
-                      'schlicht' => ['Schlicht', 'Ohne Glas und Verläufe: Papierton, flache Flächen, Serifenüberschriften, Strichzeichnung. Für Website, Anmeldung, Portal und Verwaltung.']] as $key => [$label, $desc]): ?>
+                      'schlicht' => ['Schlicht', 'Ohne Glas und Verläufe: Papierton, flache Flächen, Serifenüberschriften, Strichzeichnung. Für Website, Anmeldung, Portal und Verwaltung.'],
+                      'modern' => ['Modern', 'Klar und kräftig: tiefgrüne Seitenleiste, weiße Flächen, enge Fettschrift, gelber Akzent. Ohne Glas, Leuchten und Verläufe.']] as $key => [$label, $desc]): ?>
         <label class="design-choice">
           <input type="radio" name="portal_design" value="<?= $key ?>" <?= $currentDesign === $key ? 'checked' : '' ?>>
           <span class="design-preview design-preview-<?= $key ?>" aria-hidden="true">
@@ -627,6 +628,13 @@ function suggestMqttPassword() {
         </label>
       <?php endforeach; ?>
     </div>
+    <?php $heroOn = !in_array($platformSettings['hero_banner'] ?? true, [false, 'f', 0, '0', 'false'], true); ?>
+    <label style="display:flex;gap:.6rem;align-items:flex-start;margin-top:1.25rem;cursor:pointer">
+      <input type="checkbox" name="hero_banner" value="1" <?= $heroOn ? 'checked' : '' ?> style="margin-top:.25rem">
+      <span><strong>Hero-Banner auf der Startseite</strong><br>
+        <span style="color:var(--gray-600);font-size:.85rem">Foto der Energiegemeinschaft (unter „Vorlagen“ hochgeladen, sonst die mitgelieferte Landschaft) hinter dem Kopfbereich.
+        Aus: ruhiger Kopfbereich ohne Bild, passend zum Design. Gilt für alle Designs.</span></span>
+    </label>
     <button type="submit" class="btn btn-primary" style="margin-top:1rem">Design übernehmen</button>
   </form>
 </div>

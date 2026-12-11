@@ -19,6 +19,18 @@ getesteter Stand deployen oder dorthin zurückrollen (siehe „Bestimmte Version
 ## [Unreleased]
 Änderungen, die noch keinem Versions-Tag zugeordnet sind, sammeln sich hier.
 
+### Viertes Design „Modern“ und Schalter für den Hero-Banner (11.12.2026)
+- Neues Design **Modern** (Admin → Einstellungen → Design): tiefgrüne Seitenleiste, weiße Flächen mit feinen Linien,
+  kräftige enge Überschriften in der Systemschrift, Sonnengelb als einziger Akzent (aktiver Menüpunkt, Hauptknopf auf
+  der Startseite, Reiter-Unterstrich), flache Häuser-Illustration. Bewusst ohne Glas, Verläufe und Leuchten. Hell und
+  dunkel. Technik: `assets/css/modern.css`, nur bei aktivem Design geladen. Anmeldeseite = Aufbau von „Klassisch“.
+- Neuer Schalter **Hero-Banner auf der Startseite** (`platform_settings.hero_banner`, Standard an, gilt für alle vier
+  Designs): an = Foto der Energiegemeinschaft (sonst mitgelieferte Landschaft) hinter dem Kopfbereich, auch bei
+  „Schlicht“ wieder; aus = ruhiger Kopfbereich je Design (Klassisch: helle Fläche, Neuer Look: Glasfläche, Schlicht:
+  Strichzeichnung, Modern: tiefgrüne Fläche mit Illustration). App-API: `hero_banner` in
+  `POST /api/v1/admin/settings/design` und `GET /api/v1/admin/settings`.
+- **Migration nötig:** `database/migrate_20261211.sql` (Wert `modern` erlaubt, Spalte `hero_banner`).
+
 ### Design „Schlicht“ jetzt für die ganze Plattform (11.12.2026)
 - Das Design „Schlicht“ (bisher nur Anmeldeseiten) gilt jetzt auch für die öffentliche Website und für Portal und
   Verwaltung (Obmann, Mitglied, Platform-Admin): Papierton, flache Flächen mit 1-px-Linien, Serifenüberschriften,

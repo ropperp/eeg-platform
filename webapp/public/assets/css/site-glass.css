@@ -166,3 +166,10 @@
 /* Logo im neuen Look: immer weiß (Patrick, 14.11.2026) */
 [data-design="glas"] .navbar .logo-img-glass { display: block; height: 32px; width: auto; }
 @media (min-width: 641px) and (max-width: 1000px) { [data-design="glas"] .navbar .logo-img-glass { height: 26px; } }
+
+/* Ohne Hero-Banner: durchscheinende Fläche auf dem Verlauf statt Foto */
+[data-design="glas"][data-hero="aus"] main > section.hero { background: rgba(255, 255, 255, .1); color: #fff; padding: 5rem 1.5rem; }
+[data-design="glas"][data-hero="aus"] .hero p { color: rgba(255, 255, 255, .9); }
+[data-design="glas"][data-hero="aus"] .hero .btn-white { background: #fff; color: #0b1f33; }
+[data-design="glas"][data-hero="aus"] .hero .btn-outline { color: #fff; border-color: rgba(255, 255, 255, .6); }
+

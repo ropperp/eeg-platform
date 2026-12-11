@@ -226,7 +226,37 @@ function platformDesign(): string
  * Verfügbare Designs. 'schlicht' (10.12.2026 Anmeldung, 11.12.2026 auch Website und Portal/
  * Verwaltung per assets/css/schlicht.css) = Papierton, flache Flächen, Serifenüberschriften.
  */
-const PLATFORM_DESIGNS = ['klassisch', 'glas', 'schlicht'];
+const PLATFORM_DESIGNS = ['klassisch', 'glas', 'schlicht', 'modern'];
+
+/** Anzeigenamen der Designs (Audit-Log, Admin-Oberfläche). */
+const PLATFORM_DESIGN_NAMES = ['klassisch' => 'Klassisch', 'glas' => 'Neuer Look (Glas)', 'schlicht' => 'Schlicht', 'modern' => 'Modern'];
+
+/**
+ * Hero-Banner der Startseite (11.12.2026): true = Foto bzw. mitgelieferte Landschaft hinter dem Kopf-
+ * bereich, false = ruhiger Kopfbereich ohne Bild. Gilt für alle Designs. Fehlt die Spalte
+ * (Migration 20261211 noch nicht eingespielt), bleibt das Bild an wie bisher.
+ */
+function heroBannerEnabled(): bool
+{
+    static $on = null;
+    if ($on === null) {
+        try {
+            $v = DB::fetchOne('SELECT hero_banner FROM platform_settings WHERE id = 1')['hero_banner'] ?? true;
+            $on = !($v === false || $v === 'f' || $v === 0 || $v === '0' || $v === 'false');
+        } catch (\Throwable $e) {
+            $on = true;
+        }
+    }
+    return $on;
+}
+
+/** Hero-Banner ein-/ausschalten (Web-Formular und App-API). */
+function saveHeroBanner(bool $on, string $via): void
+{
+    DB::execute('UPDATE platform_settings SET hero_banner = ?, updated_at = now() WHERE id = 1', [$on ? 'true' : 'false']);
+    logAudit(null, 'platform_settings.update', 'platform_settings', null,
+        'Hero-Banner der Startseite' . $via . ' ' . ($on ? 'eingeschaltet' : 'ausgeschaltet'));
+}
 
 /** Datei der Login-Seite zum aktuellen Design (pages/login*.php). */
 function loginViewFile(): string
@@ -240,7 +270,7 @@ function savePlatformDesign(string $design, string $via): bool
     if (!in_array($design, PLATFORM_DESIGNS, true)) return false;
     DB::execute('UPDATE platform_settings SET portal_design = ?, updated_at = now() WHERE id = 1', [$design]);
     logAudit(null, 'platform_settings.update', 'platform_settings', null,
-        'Portal-Design' . $via . ' auf „' . (['glas' => 'Neuer Look (Glas)', 'schlicht' => 'Schlicht'][$design] ?? 'Klassisch') . '“ umgestellt');
+        'Portal-Design' . $via . ' auf „' . (PLATFORM_DESIGN_NAMES[$design] ?? 'Klassisch') . '“ umgestellt');
     return true;
 }
 

@@ -935,6 +935,12 @@ footer {
 .design-preview-schlicht .dp-card, .design-preview-schlicht .dp-wide { background: #fdfcf8; border: 1px solid #d6d0bf; border-radius: 2px; }
 .design-preview-schlicht .dp-card:first-child { border-top: 2px solid #1c2522; }
 
+.design-preview-modern { background: #f3f5f4; border: 1px solid #dde3e0; }
+.design-preview-modern .dp-side { background: #0e231b; border-radius: 6px; box-shadow: inset 3px 0 0 #f4b400; }
+.design-preview-modern .dp-main { background: transparent; }
+.design-preview-modern .dp-card, .design-preview-modern .dp-wide { background: #fff; border: 1px solid #dde3e0; border-radius: 6px; }
+.design-preview-modern .dp-card:first-child { background: #0a7a4f; border-color: #0a7a4f; }
+
 /* ─── Handy: Tabellen als Karten (Mitgliederliste, Zählpunkte im Mitgliedsdetail) ───────────
    Patrick, 13.11.2026: am Handy war die Mitgliederverwaltung kaum bedienbar (Tabelle mit
    min. 900 px Breite). Tabellen mit class="rtable" werden bis 700 px Breite zu Karten:
@@ -1219,3 +1225,18 @@ footer {
 .statute-actions { display: flex; gap: .75rem; flex-wrap: wrap; margin: 1rem 0 2rem; }
 .statute-link { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
 .statute-link input { flex: 1 1 20rem; font-family: ui-monospace, monospace; font-size: .8rem; }
+
+/* ─── Startseite ohne Hero-Banner (Admin -> Einstellungen -> Design, 11.12.2026) ─────────────────
+   <html data-hero="aus">: kein Foto/keine Landschaft hinter dem Kopfbereich, stattdessen eine ruhige,
+   helle Fläche mit dunklem Text. Die Designs „Neuer Look“, „Schlicht“ und „Modern“ überschreiben das
+   passend zu ihrer Optik (site-glass.css, schlicht.css, modern.css). */
+html[data-hero="aus"] .hero {
+  background-image: none; background-color: var(--green-light); color: var(--gray-800);
+  padding: 4.5rem 0 4rem; border-bottom: 1px solid var(--gray-200);
+}
+html[data-hero="aus"] .hero h1, html[data-hero="aus"] .hero p { text-shadow: none; }
+html[data-hero="aus"] .hero p { opacity: 1; color: var(--gray-700); }
+html[data-hero="aus"] .hero .btn-white { background: var(--green-dark); color: #fff; }
+html[data-hero="aus"] .hero .btn-outline { background: transparent; color: var(--gray-800); border: 1px solid var(--gray-700); }
+html[data-hero="aus"] .hero .btn-outline:hover { background: var(--gray-100); }
+

@@ -1679,3 +1679,13 @@ docker compose up -d --build
 > ```
 > Danach `https://auth.<DOMAIN>/realms/stromfueralle/account` (oder `/portal/login?keycloak=1`) im Privatfenster
 > öffnen; Browser-Cache mit Strg+Shift+R umgehen. Keine Realm-Änderung nötig. Rückfall: `git revert` und neu bauen.
+
+> **Einmalig nach dem Update vom 11.12.2026 -- Design „Modern“ und Hero-Banner-Schalter** (Migration nötig):
+> ```bash
+> cd /opt/eeg-platform && git pull origin main
+> docker compose exec -T timescaledb psql -U eeg -d eeg_platform < database/migrate_20261211.sql
+> docker compose up -d --build webapp
+> ```
+> Danach als Platform-Admin unter Einstellungen → Design „Modern“ wählen und beim Hero-Banner den Haken setzen
+> oder entfernen. Ohne die Migration lehnt die Datenbank den Wert „modern“ ab (Fehlermeldung beim Übernehmen), der
+> Banner bleibt dann an. Rückfall: im selben Reiter ein anderes Design wählen.
