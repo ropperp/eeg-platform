@@ -930,11 +930,10 @@ footer {
 .design-preview-glas .dp-card:first-child { background: linear-gradient(90deg, #0e8fb3, #22b8d6); }
 /* Vorschau "Schlicht": Papierton, links die Spalte mit Überschrift und Feldern, rechts die Zeichnung */
 .design-preview-schlicht { background: #f5f2ea; border: 1px solid #cdc7b8; }
-.design-preview-schlicht .dp-side { width: 34%; background: transparent; border-top: 2px solid #1c2522; }
-.design-preview-schlicht .dp-main { background: transparent; grid-template-columns: 1fr; grid-template-rows: 1.1fr .7fr .7fr; }
-.design-preview-schlicht .dp-card { background: #fff; border: 1px solid #7d857c; border-radius: 2px; }
-.design-preview-schlicht .dp-card:nth-child(3) { background: #0e6b44; border-color: #0e6b44; width: 45%; }
-.design-preview-schlicht .dp-wide { display: none; }
+.design-preview-schlicht .dp-side { background: transparent; border-right: 1px solid #d6d0bf; border-radius: 0; box-shadow: inset 3px 0 0 #0e6b44; }
+.design-preview-schlicht .dp-main { background: transparent; border-radius: 0; }
+.design-preview-schlicht .dp-card, .design-preview-schlicht .dp-wide { background: #fdfcf8; border: 1px solid #d6d0bf; border-radius: 2px; }
+.design-preview-schlicht .dp-card:first-child { border-top: 2px solid #1c2522; }
 
 /* ─── Handy: Tabellen als Karten (Mitgliederliste, Zählpunkte im Mitgliedsdetail) ───────────
    Patrick, 13.11.2026: am Handy war die Mitgliederverwaltung kaum bedienbar (Tabelle mit

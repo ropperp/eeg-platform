@@ -227,6 +227,8 @@ PatternFly 5 aus npm im Browser geprüft; echtes Keycloak lief hier nicht.
 **Fehler/Lehre:** Ich hatte nur die PHP-Seiten umgestellt und nicht gesucht, wo sonst noch das blaue Design steckt -- bei einer
 Design-Änderung zuerst `grep` nach den Farbwerten über das ganze Repo (hier: Keycloak-Theme).
 
+**Nachtrag 11.12. (Design Schlicht für alles):** Das Design „Schlicht“ gilt jetzt auch für Website und Portal/Verwaltung (`assets/css/schlicht.css`, nur bei aktivem Design geladen, hell/dunkel, Hero-Strichzeichnung). Per Playwright-Screenshots gegen lokale Test-DB geprüft (Website, Obmann, Mitglied, Admin, Dunkel, Mobil).
+
 ## 2026-11-08 00:10 — Claude Code — Claude Opus 5.5
 **Auftrag:** Strukturierter Auftrag (Datei, Stand 07.11.2026) zu Rechtsdokumenten und
 Beitrittserklärung: Zustimmungstexte aus einer einzigen, versionierten Quelle (Langfassung im

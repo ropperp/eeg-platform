@@ -1,0 +1,195 @@
+/* ─── Design „Schlicht“ für Website UND Portal/Verwaltung (Patrick, 11.12.2026) ───────────────────
+   Gegenstück zur Anmeldeseite (login-schlicht.css, layouts/auth_schlicht.php): derselbe Papierton,
+   dieselben flachen Flächen, Serifenüberschriften, Logo-Grün. Wird NUR geladen, wenn das Design
+   aktiv ist (layouts/base.php für die Website, layouts/portal.php für Portal/Verwaltung); app.css
+   bleibt unverändert = „Klassisch“.
+
+   Regeln (damit es nicht nach KI aussieht): ebene Farben, kein Verlauf, kein Leuchten, kein Glas,
+   kein Anheben/Zoomen beim Darüberfahren, 1-px-Linien statt Schatten, kleine Rundung (3 px),
+   Überschriften in Serifenschrift (Systemschrift, kein Webfont -- die CSP erlaubt nur 'self').
+
+   Technik: erst die Farbvariablen aus app.css umdefinieren (dann ziehen auch alle Inline-Styles mit
+   var(--gray-…) mit), danach nur noch gezielte Bauteil-Regeln. Hell UND dunkel ([data-theme="dark"]).
+   Kontraste (hell): Text #1c2522 auf #f5f2ea ≈ 14:1, Grau #566159 ≈ 5,6:1, Knopf weiß auf #0e6b44 ≈ 6,6:1.
+   Kontraste (dunkel): Text #e9ece8 auf #141a17 ≈ 14:1, Knopf #0b1a13 auf #4cc994 ≈ 8:1. */
+
+[data-design="schlicht"] {
+  --green: #0e7a4c;            /* große Zahlen/Icons (3:1 genügt) */
+  --green-dark: #0e6b44;       /* Text, Links, Knöpfe */
+  --green-light: #e3eee5;
+  --blue: #1f5f8b;
+  --gray-50: #f5f2ea;          /* Seite (Papierton) */
+  --white: #fdfcf8;            /* Flächen (Karten, Tabellen) -- eine Spur heller als die Seite */
+  --gray-100: #ebe7da;
+  --gray-200: #d6d0bf;         /* feine Linien */
+  --gray-600: #566159;
+  --gray-700: #3d4742;
+  --gray-800: #1c2522;
+  --radius: 3px;
+  --shadow: none;
+  --primary: #0e6b44;
+  --green-50: #f5f2ea;
+  --sch-edge: #7d857c;         /* Rahmen von Eingabefeldern */
+  --sch-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+}
+[data-design="schlicht"][data-theme="dark"] {
+  --primary: #4cc994;
+  --green-50: #141a17;
+  --green: #4cc994;
+  --green-dark: #4cc994;
+  --green-light: #173225;
+  --gray-50: #141a17;
+  --white: #1a221e;
+  --gray-100: #222c27;
+  --gray-200: #34403a;
+  --gray-600: #a1ada5;
+  --gray-700: #cbd3cd;
+  --gray-800: #e9ece8;
+  --sch-edge: #6d7a72;
+}
+
+[data-design="schlicht"] body { background: var(--gray-50); color: var(--gray-800); }
+[data-design="schlicht"] a { text-underline-offset: .15em; }
+[data-design="schlicht"] a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+[data-design="schlicht"][data-theme="dark"] .portal-content a:not(.btn), [data-design="schlicht"][data-theme="dark"] .legal a:not(.btn), [data-design="schlicht"][data-theme="dark"] main a:not(.btn) { color: #4cc994; }
+
+/* ─── Überschriften in Serifenschrift ───────────────────────────────────────────────────── */
+[data-design="schlicht"] h1,
+[data-design="schlicht"] h2,
+[data-design="schlicht"] h3,
+[data-design="schlicht"] .legal h1,
+[data-design="schlicht"] .legal h2 { font-family: var(--sch-serif); letter-spacing: -.005em; }
+[data-design="schlicht"] h1, [data-design="schlicht"] h2 { font-weight: 400; }
+[data-design="schlicht"] h3 { font-weight: 600; }
+[data-design="schlicht"] .legal h2 { color: var(--gray-800); }
+
+/* ─── Kopfzeile: Papier, nur eine feine Linie ───────────────────────────────────────────── */
+[data-design="schlicht"] .navbar {
+  background: var(--gray-50); box-shadow: none; border-bottom: 1px solid var(--gray-200);
+}
+/* Die Logo-PNG hat weißen Grund -> auf dem Papierton nicht als Kasten sichtbar */
+[data-design="schlicht"] .navbar .logo-img-light { mix-blend-mode: multiply; }
+[data-design="schlicht"] .navbar nav a:not(.btn):hover { color: var(--green-dark); text-decoration: underline; }
+[data-design="schlicht"] #sidebar-toggle:hover { background: var(--gray-100) !important; }
+[data-design="schlicht"] .theme-toggle-btn { border-radius: 3px; }
+
+/* ─── Knöpfe: flach, eckig, ohne Anheben ────────────────────────────────────────────────── */
+[data-design="schlicht"] .btn { border-radius: 3px; font-weight: 600; transition: background .12s, border-color .12s; }
+[data-design="schlicht"] .btn:hover, [data-design="schlicht"] .btn:active { transform: none; box-shadow: none; }
+[data-design="schlicht"] .btn-primary { background: var(--green-dark); color: #fff; }
+[data-design="schlicht"] .btn-primary:hover { background: #0a5535; text-decoration: none; }
+[data-design="schlicht"][data-theme="dark"] .btn-primary { color: #0b1a13; }
+[data-design="schlicht"][data-theme="dark"] .btn-primary:hover { background: #6bd8a8; }
+[data-design="schlicht"] .btn-secondary { background: transparent; color: var(--gray-800); border: 1px solid var(--sch-edge); }
+[data-design="schlicht"] .btn-secondary:hover { background: var(--gray-100); border-color: var(--gray-800); text-decoration: none; }
+[data-design="schlicht"] .btn-danger { background: #a3221a; }
+[data-design="schlicht"] .btn-danger:hover { background: #831a14; }
+[data-design="schlicht"] .btn-tint-green { background: var(--green-light); color: var(--green-dark); }
+[data-design="schlicht"] .btn-tint-blue  { background: #e3ebf1; color: #1f5f8b; }
+[data-design="schlicht"] .btn-tint-amber { background: #f1e8cf; color: #7a4a0f; }
+[data-design="schlicht"] .btn-tint-red   { background: #f4dedb; color: #a3221a; }
+[data-design="schlicht"][data-theme="dark"] .btn-tint-blue  { background: #1d2c38; color: #8ec3e6; }
+[data-design="schlicht"][data-theme="dark"] .btn-tint-amber { background: #3a2e14; color: #e8c777; }
+[data-design="schlicht"][data-theme="dark"] .btn-tint-red   { background: #3a1f1d; color: #ffb4ac; }
+
+/* ─── Karten, Tabellen, Meldungen: Linie statt Schatten ─────────────────────────────────── */
+[data-design="schlicht"] .card { background: var(--white); border: 1px solid var(--gray-200); border-radius: 3px; box-shadow: none; }
+[data-design="schlicht"] .features .card:hover { transform: none; box-shadow: none; border-color: var(--sch-edge); }
+[data-design="schlicht"] .card:hover .feature-icon { transform: none; box-shadow: none; }
+[data-design="schlicht"] .stat-value, [data-design="schlicht"] .gauge-label { font-family: var(--sch-serif); font-weight: 400; }
+
+[data-design="schlicht"] th { background: transparent; color: var(--gray-600); font-weight: 600; border-bottom: 2px solid var(--gray-800); }
+[data-design="schlicht"] th.sortable:hover { background: var(--gray-100); }
+[data-design="schlicht"] td { border-bottom: 1px solid var(--gray-200); }
+[data-design="schlicht"] tr:hover td { background: var(--gray-100); }
+
+[data-design="schlicht"] .alert { border-radius: 0 3px 3px 0; border-width: 0 0 0 4px; border-style: solid; }
+[data-design="schlicht"] .alert-error   { background: #f7e4e1; color: #8a1d16; border-color: #a3221a; }
+[data-design="schlicht"] .alert-success { background: var(--green-light); color: #0b5a38; border-color: #0e6b44; }
+[data-design="schlicht"] .alert-warning { background: #f4ecd6; color: #6e430d; border-color: #b07a1c; }
+[data-design="schlicht"][data-theme="dark"] .alert-error   { background: #3a1f1d; color: #ffb4ac; border-color: #ff8a80; }
+[data-design="schlicht"][data-theme="dark"] .alert-success { background: #173225; color: #8fe0b8; border-color: #4cc994; }
+[data-design="schlicht"][data-theme="dark"] .alert-warning { background: #3a2e14; color: #e8c777; border-color: #d9a441; }
+
+[data-design="schlicht"] .badge { border-radius: 3px; font-weight: 600; }
+[data-design="schlicht"] .badge-green  { background: var(--green-light); color: #0b5a38; }
+[data-design="schlicht"] .badge-yellow { background: #f4ecd6; color: #6e430d; }
+[data-design="schlicht"] .badge-red    { background: #f7e4e1; color: #8a1d16; }
+[data-design="schlicht"] .badge-gray   { background: var(--gray-100); color: var(--gray-600); }
+[data-design="schlicht"] .badge-blue   { background: #e3ebf1; color: #1f5f8b; }
+[data-design="schlicht"][data-theme="dark"] .badge-green  { background: #173225; color: #8fe0b8; }
+[data-design="schlicht"][data-theme="dark"] .badge-yellow { background: #3a2e14; color: #e8c777; }
+[data-design="schlicht"][data-theme="dark"] .badge-red    { background: #3a1f1d; color: #ffb4ac; }
+[data-design="schlicht"][data-theme="dark"] .badge-gray   { background: #222c27; color: #a1ada5; }
+[data-design="schlicht"][data-theme="dark"] .badge-blue   { background: #1d2c38; color: #8ec3e6; }
+
+/* ─── Formularfelder: deutlicher Rahmen, grüner Fokusring ───────────────────────────────── */
+[data-design="schlicht"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+[data-design="schlicht"] select,
+[data-design="schlicht"] textarea {
+  background: #fff; color: var(--gray-800); border: 1px solid var(--sch-edge); border-radius: 3px; box-shadow: none;
+}
+[data-design="schlicht"][data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+[data-design="schlicht"][data-theme="dark"] select,
+[data-design="schlicht"][data-theme="dark"] textarea { background: #1c2420; color: #e9ece8; border-color: var(--sch-edge); }
+[data-design="schlicht"] input:focus, [data-design="schlicht"] select:focus, [data-design="schlicht"] textarea:focus,
+[data-design="schlicht"] .form-group input:focus, [data-design="schlicht"] .form-group select:focus {
+  outline: 3px solid var(--green-dark); outline-offset: 1px; border-color: var(--gray-800);
+}
+[data-design="schlicht"] input[type="checkbox"], [data-design="schlicht"] input[type="radio"] { accent-color: var(--green-dark); }
+[data-design="schlicht"] .upload-zone { border-color: var(--sch-edge); border-radius: 3px; }
+[data-design="schlicht"] .upload-zone:hover { border-color: var(--green-dark); background: var(--gray-100); }
+
+/* ─── Portal/Verwaltung: Seitenleiste auf Papier, aktiver Punkt mit Balken ──────────────── */
+[data-design="schlicht"] .sidebar { background: var(--gray-50); border-right: 1px solid var(--gray-200); }
+[data-design="schlicht"] .sidebar-label { letter-spacing: .06em; }
+[data-design="schlicht"] .sidebar a { color: var(--gray-700); border-radius: 0 3px 3px 0; border-left: 3px solid transparent; padding-left: calc(.55rem - 3px); }
+[data-design="schlicht"] .sidebar a:hover { background: var(--gray-100); color: var(--gray-800); text-decoration: none; }
+[data-design="schlicht"] .sidebar a.active { background: var(--gray-100); color: var(--gray-800); font-weight: 600; border-left-color: var(--green-dark); }
+[data-design="schlicht"] .sidebar.collapsed a { border-left-width: 0; padding-left: .55rem; }
+[data-design="schlicht"] .sidebar.collapsed a .badge { border-color: var(--gray-50); }
+[data-design="schlicht"] .portal-content > h2:first-child, [data-design="schlicht"] .portal-content > div > h2:first-child { font-size: 1.9rem; }
+
+[data-design="schlicht"] .profile-btn { background: var(--gray-100); border: 1px solid var(--gray-200); }
+[data-design="schlicht"] .profile-btn:hover { background: var(--gray-100); border-color: var(--gray-800); }
+[data-design="schlicht"] .profile-dropdown { box-shadow: 0 2px 0 rgba(0,0,0,.04); border-radius: 3px; }
+[data-design="schlicht"] .profile-dropdown a:hover { background: var(--gray-100); text-decoration: none; }
+
+/* ─── Website: Startseite ───────────────────────────────────────────────────────────────── */
+/* Statt dunklem Sonnenuntergangs-Bild mit Verlauf: Papier, linksbündige Serifenüberschrift und die
+   Strichzeichnung (Häuser mit gemeinsamer Leitung) rechts. Nur CSS -- die Vorlage bleibt gleich. */
+[data-design="schlicht"] .hero {
+  background-color: var(--gray-50);
+  background-image: url('/assets/images/hero-schlicht.svg');
+  background-repeat: no-repeat; background-position: right max(1.5rem, calc((100% - 1100px) / 2 + 1.5rem)) bottom 0;
+  background-size: min(46%, 34rem) auto;
+  color: var(--gray-800); text-align: left; padding: 5.5rem 0 4.5rem; border-bottom: 1px solid var(--gray-200);
+}
+[data-design="schlicht"][data-theme="dark"] .hero { background-image: url('/assets/images/hero-schlicht-dark.svg'); }
+[data-design="schlicht"] .hero h1, [data-design="schlicht"] .hero p { text-shadow: none; }
+[data-design="schlicht"] .hero h1 {
+  font-family: var(--sch-serif); font-weight: 400; font-size: 3.1rem; line-height: 1.1; letter-spacing: -.01em; max-width: 34rem;
+}
+[data-design="schlicht"] .hero p { opacity: 1; color: var(--gray-700); font-size: 1.15rem; max-width: 32rem; }
+[data-design="schlicht"] .hero .btn-white { background: var(--green-dark); color: #fff; }
+[data-design="schlicht"][data-theme="dark"] .hero .btn-white { background: #4cc994; color: #0b1a13; }
+[data-design="schlicht"] .hero .btn-outline { background: transparent; color: var(--gray-800); border: 1px solid var(--sch-edge); }
+[data-design="schlicht"] .hero .btn-outline:hover { background: var(--gray-100); border-color: var(--gray-800); }
+
+[data-design="schlicht"] .feature-icon { background: transparent; border: 1px solid var(--gray-200); color: var(--green-dark); }
+[data-design="schlicht"][data-theme="dark"] .feature-icon { color: #4cc994; }
+[data-design="schlicht"] footer { background: var(--gray-50); color: var(--gray-600); border-top: 1px solid var(--gray-200); }
+[data-design="schlicht"] footer a { color: var(--gray-600); }
+[data-design="schlicht"] footer a:hover { color: var(--gray-800); }
+
+@media (max-width: 900px) {
+  [data-design="schlicht"] .hero { background-image: none !important; padding: 3.5rem 0 3rem; }
+  [data-design="schlicht"] .hero h1 { font-size: 2.2rem; }
+}
+@media (max-width: 640px) {
+  [data-design="schlicht"] #main-nav { background: var(--gray-50); backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid var(--gray-200); border-radius: 3px; box-shadow: none; }
+}
+
+/* Seitenkopf der Info-Seiten: ebenes Papier statt Verlauf; Admin-Hinweis im Kopf in Logo-Grün */
+[data-design="schlicht"] .info-hero { background: var(--gray-50); border-bottom: 1px solid var(--gray-200); }
+[data-design="schlicht"] span[style*="#16a34a"] { color: var(--green-dark) !important; }

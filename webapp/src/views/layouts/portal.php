@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<?php $portalDesign = platformDesign(); // 'klassisch' | 'glas', Platform-Admin -> Einstellungen -> Design ?>
+<?php $portalDesign = platformDesign(); // 'klassisch' | 'glas' | 'schlicht', Platform-Admin -> Einstellungen -> Design ?>
 <html lang="de" data-design="<?= $portalDesign ?>">
 <head>
   <meta charset="UTF-8">
@@ -13,6 +13,9 @@
   <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('/assets/css/app.css')) ?>">
   <?php if ($portalDesign === 'glas'): ?>
   <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('/assets/css/glass.css')) ?>">
+  <?php endif; ?>
+  <?php if ($portalDesign === 'schlicht'): ?>
+  <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('/assets/css/schlicht.css')) ?>">
   <?php endif; ?>
   <script nonce="<?= cspNonce() ?>">(function(){if(localStorage.getItem('darkMode')==='1')document.documentElement.setAttribute('data-theme','dark');})()</script>
   <script src="<?= htmlspecialchars(assetUrl('/assets/js/ui-actions.js')) ?>" defer></script>

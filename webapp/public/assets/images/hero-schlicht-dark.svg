@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400" role="img" aria-label="Drei Häuser mit gemeinsamer Stromleitung">
+<circle cx="470" cy="62" r="26" fill="none" stroke="#4cc994" stroke-width="2"/>
+<path d="M470 22v-12M470 114v-12M430 62h-12M522 62h-12M441.7 33.7l-8.5-8.5M506.8 98.8l-8.5-8.5M441.7 90.3l-8.5 8.5M506.8 25.2l-8.5 8.5" fill="none" stroke="#4cc994" stroke-width="2" stroke-linecap="round"/>
+<g fill="none" stroke="#d9dfdb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 340h560"/>
+<path d="M40 340V232l70-52 70 52v108"/><path d="M64 340v-52h30v52"/><path d="M126 262h34v30h-34z"/>
+<path d="M215 340V212l76-58 76 58v128"/>
+<path d="M243 196l48-37 48 37-9 12h-78z" fill="#22332a"/>
+<path d="M267 208v-33M291 208v-49M315 208v-33M243 196h96"/>
+<path d="M262 340v-56h30v56M311 252h38v34h-38z"/>
+<path d="M410 340V250l55-42 55 42v90"/><path d="M436 340v-46h26v46M484 270h24v24h-24z"/>
+</g>
+<path d="M110 180Q160 214 215 212M367 212Q392 236 410 250" fill="none" stroke="#4cc994" stroke-width="2.5" stroke-linecap="round"/>
+<g fill="#4cc994"><circle cx="110" cy="180" r="4"/><circle cx="215" cy="212" r="4"/><circle cx="367" cy="212" r="4"/><circle cx="410" cy="250" r="4"/></g>
+</svg>
