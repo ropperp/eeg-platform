@@ -23,7 +23,11 @@ getesteter Stand deployen oder dorthin zurückrollen (siehe „Bestimmte Version
 - Die Anmeldeseite `auth.<DOMAIN>` (Keycloak-Theme `stromfueralle`) war noch im blauen Glas-Look. Jetzt schlichte
   Optik wie das Portal: Papierton, schmale Spalte mittig auf der Seite ohne Karte, Serifenüberschrift, Knopf in
   Logo-Grün, hell/dunkel nach Systemeinstellung; Titel „Anmelden“ statt „Willkommen zurück“. Keycloaks blauer
-  Streifen über dem Titel und blaue Akzente im Dunkelmodus entfallen.
+  Streifen über dem Titel und blaue Akzente im Dunkelmodus entfallen. Alle Knöpfe (Anmelden, Passkey, Google)
+  haben die volle Spaltenbreite mit mittigem Text.
+- **Hell/Dunkel-Umschalter** (Mond/Sonne oben rechts, `js/sfa-theme.js`): ohne Auswahl gilt die Systemeinstellung,
+  die Auswahl wird im Browser gemerkt (gilt nur für `auth.<DOMAIN>`, getrennt vom Portal). Keycloaks eigene
+  Dunkel-Umschaltung ist dafür abgeschaltet (`darkMode=false`).
 - Nur Theme-Dateien (`keycloak/themes/stromfueralle/login/`), keine Realm-Änderung. Nach dem Update den
   Keycloak-Container neu bauen (`docker compose up -d --build keycloak`).
 
