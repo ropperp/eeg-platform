@@ -221,6 +221,11 @@ die Datenbank war in dieser Sitzung nicht möglich (keine Test-Datenbank mehr vo
 **Fehler/Lehre:** Zwei Optikfehler fielen erst im Screenshot auf: die Logo-PNG hat weißen Grund (auf Papierton
 ein weißer Kasten -> `mix-blend-mode: multiply`), und `app.css` färbt jedes `<footer>` global dunkel ein -- in
 einem eigenen Layout lieber ein neutrales Element nehmen oder die Regel bewusst überschreiben.
+11.12.: Rückmeldung „Authentifizierungsseite noch blau“: gemeint war die Keycloak-Anmeldeseite `auth.<DOMAIN>`, die
+noch das Glas-Theme trug. Theme-CSS auf „Schlicht“ umgestellt (Papierton, linksbündig, Serifentitel, hell/dunkel) und gegen
+PatternFly 5 aus npm im Browser geprüft; echtes Keycloak lief hier nicht.
+**Fehler/Lehre:** Ich hatte nur die PHP-Seiten umgestellt und nicht gesucht, wo sonst noch das blaue Design steckt -- bei einer
+Design-Änderung zuerst `grep` nach den Farbwerten über das ganze Repo (hier: Keycloak-Theme).
 
 ## 2026-11-08 00:10 — Claude Code — Claude Opus 5.5
 **Auftrag:** Strukturierter Auftrag (Datei, Stand 07.11.2026) zu Rechtsdokumenten und

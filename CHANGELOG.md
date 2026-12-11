@@ -19,6 +19,13 @@ getesteter Stand deployen oder dorthin zurückrollen (siehe „Bestimmte Version
 ## [Unreleased]
 Änderungen, die noch keinem Versions-Tag zugeordnet sind, sammeln sich hier.
 
+### Keycloak-Anmeldeseite im Design „Schlicht“ (11.12.2026)
+- Die Anmeldeseite `auth.<DOMAIN>` (Keycloak-Theme `stromfueralle`) war noch im blauen Glas-Look. Jetzt dieselbe
+  schlichte Optik wie die Portal-Anmeldung: Papierton, Formular linksbündig ohne Karte, Serifenüberschrift,
+  Knopf in Logo-Grün, hell/dunkel nach Systemeinstellung; Titel „Anmelden“ statt „Willkommen zurück“.
+- Nur Theme-Dateien (`keycloak/themes/stromfueralle/login/`), keine Realm-Änderung. Nach dem Update den
+  Keycloak-Container neu bauen (`docker compose up -d --build keycloak`).
+
 ### Drittes Design „Schlicht“: Anmeldeseiten ohne KI-Optik (10.12.2026)
 - **Anlass:** Der Glas-Login wirkt „nach KI“ (Fabian). Typische Merkmale: Glas-Karte, Verläufe, Leuchten,
   Icons in den Feldern, alles mittig. Als Gegenentwurf gibt es jetzt ein drittes Design **Schlicht**

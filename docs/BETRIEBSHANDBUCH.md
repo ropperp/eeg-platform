@@ -1671,3 +1671,11 @@ docker compose up -d --build
 > Privatfenster `/portal/login`, „Passwort vergessen“ und 2FA ansehen. Ohne die Migration lehnt die Datenbank
 > den Wert ab (Fehlermeldung beim Übernehmen); die anderen Designs laufen unverändert. Rückfall: im selben
 > Reiter wieder „Neuer Look“ oder „Klassisch“ wählen.
+
+> **Einmalig nach dem Update vom 11.12.2026 -- Keycloak-Anmeldeseite im Design „Schlicht“**:
+> ```bash
+> cd /opt/eeg-platform && git pull origin main
+> docker compose up -d --build keycloak     # nur wenn Keycloak aktiv ist (COMPOSE_PROFILES=keycloak)
+> ```
+> Danach `https://auth.<DOMAIN>/realms/stromfueralle/account` (oder `/portal/login?keycloak=1`) im Privatfenster
+> öffnen; Browser-Cache mit Strg+Shift+R umgehen. Keine Realm-Änderung nötig. Rückfall: `git revert` und neu bauen.
