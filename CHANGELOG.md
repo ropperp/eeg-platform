@@ -25,9 +25,10 @@ getesteter Stand deployen oder dorthin zurückrollen (siehe „Bestimmte Version
   Logo-Grün, hell/dunkel nach Systemeinstellung; Titel „Anmelden“ statt „Willkommen zurück“. Keycloaks blauer
   Streifen über dem Titel und blaue Akzente im Dunkelmodus entfallen. Alle Knöpfe (Anmelden, Passkey, Google)
   haben die volle Spaltenbreite mit mittigem Text.
-- **Hell/Dunkel-Umschalter** (Mond/Sonne oben rechts, `js/sfa-theme.js`): ohne Auswahl gilt die Systemeinstellung,
-  die Auswahl wird im Browser gemerkt (gilt nur für `auth.<DOMAIN>`, getrennt vom Portal). Keycloaks eigene
-  Dunkel-Umschaltung ist dafür abgeschaltet (`darkMode=false`).
+- **Hell/Dunkel-Umschalter** (Mond/Sonne oben rechts, `js/sfa-theme.js`): Standard ist **hell** (beiger Papierton),
+  auch wenn das Gerät auf dunkel steht; die Auswahl wird im Browser gemerkt (gilt nur für `auth.<DOMAIN>`, getrennt
+  vom Portal). Keycloaks eigene Dunkel-Umschaltung ist dafür abgeschaltet (`darkMode=false`).
+- **Passwortzeile:** Feld und Augen-Knopf bilden einen gemeinsamen Rahmen im Stil der anderen Felder.
 - Nur Theme-Dateien (`keycloak/themes/stromfueralle/login/`), keine Realm-Änderung. Nach dem Update den
   Keycloak-Container neu bauen (`docker compose up -d --build keycloak`).
 
