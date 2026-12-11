@@ -1,25 +1,21 @@
-/* Hell/Dunkel-Umschalter für die Anmeldeseite (wie im Portal). Ohne Auswahl gilt die Systemeinstellung;
- * die Auswahl wird im Browser unter "sfaTheme" gemerkt (nur für diese Adresse, auth.<DOMAIN>). */
+/* Hell/Dunkel-Umschalter für die Anmeldeseite. Standard ist hell (beiger Papierton), unabhängig von der
+ * Systemeinstellung; die Auswahl wird im Browser unter "sfaTheme" gemerkt (nur für diese Adresse, auth.<DOMAIN>). */
 (function () {
   'use strict';
   var root = document.documentElement;
   function stored() { try { return localStorage.getItem('sfaTheme'); } catch (e) { return null; } }
   function save(v) { try { localStorage.setItem('sfaTheme', v); } catch (e) { /* privates Fenster: egal */ } }
-  function systemDark() { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); }
-  function apply(mode) {            // mode: 'light' | 'dark' | null (= System)
-    var dark = mode ? mode === 'dark' : systemDark();
-    if (mode) root.setAttribute('data-sfa-theme', mode); else root.removeAttribute('data-sfa-theme');
+  function apply(mode) {            // mode: 'light' | 'dark'
+    var dark = mode === 'dark';
+    root.setAttribute('data-sfa-theme', mode);
     root.classList.toggle('pf-v5-theme-dark', dark);   // PatternFlys eigene Dunkel-Farben mitziehen
     root.classList.toggle('sfa-is-dark', dark);
     var meta = document.querySelector('meta[name="color-scheme"]');   // native Felder/Haken passend darstellen
     if (meta) meta.setAttribute('content', dark ? 'dark' : 'light');
   }
   var mode = stored();
-  if (mode !== 'light' && mode !== 'dark') mode = null;
+  if (mode !== 'light' && mode !== 'dark') mode = 'light';
   apply(mode);
-  if (window.matchMedia) {          // ohne eigene Auswahl der Systemeinstellung folgen
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (!stored()) apply(null); });
-  }
 
   document.addEventListener('DOMContentLoaded', function () {
     apply(mode);                    // Meta-Tag steht erst jetzt im DOM
