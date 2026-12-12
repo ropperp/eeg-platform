@@ -270,7 +270,7 @@ function savePlatformDesign(string $design, string $via): bool
     if (!in_array($design, PLATFORM_DESIGNS, true)) return false;
     DB::execute('UPDATE platform_settings SET portal_design = ?, updated_at = now() WHERE id = 1', [$design]);
     logAudit(null, 'platform_settings.update', 'platform_settings', null,
-        'Portal-Design' . $via . ' auf „' . (PLATFORM_DESIGN_NAMES[$design] ?? 'Klassisch') . '“ umgestellt');
+        'Portal-Design' . $via . ' auf „' . PLATFORM_DESIGN_NAMES[$design] . '“ umgestellt');
     return true;
 }
 
