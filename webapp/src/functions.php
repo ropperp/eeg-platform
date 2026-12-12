@@ -697,57 +697,6 @@ function normalizeP1Key(?string $key): ?string
     return preg_match('/^[0-9A-F]{32}$/', $k) ? $k : null;
 }
 
-/**
- * Spalten der "Sammelliste P1-Freischaltung" (Spaltenüberschrift => Feld der Datenzeile).
- * Bewusst als eigene Liste: die Formatvorgaben von Kärnten Netz stehen noch aus -- eine
- * Änderung (Reihenfolge, Bezeichnung, zusätzliche Spalte) betrifft dann nur diese Funktion.
- */
-function p1SammellisteColumns(): array
-{
-    return [
-        'Nachname'                    => 'last_name',
-        'Vorname'                     => 'first_name',
-        'Straße'                      => 'address',
-        'PLZ'                         => 'zip',
-        'Ort'                         => 'city',
-        'Zählpunktnummer'             => 'zaehlpunkt_nr',
-        'Zählernummer'                => 'meter_code',
-        'Beitrittsdatum (Vollmacht)'  => 'beitrittsdatum',
-        'Vollmacht umfasst P1'        => 'vollmacht_p1',
-    ];
-}
-
-/**
- * Baut die Sammelliste als CSV (Semikolon + UTF-8-BOM, damit ein österreichisches Excel sie
- * per Doppelklick korrekt öffnet). Datumswerte im Format TT.MM.JJJJ.
- */
-function p1SammellisteCsv(array $rows): string
-{
-    $cols = p1SammellisteColumns();
-    $fh = fopen('php://temp', 'r+');
-    fwrite($fh, "\xEF\xBB\xBF");
-    fputcsv($fh, array_keys($cols), ';', '"', '');
-    foreach ($rows as $r) {
-        $line = [];
-        foreach ($cols as $field) {
-            $v = (string)($r[$field] ?? '');
-            if ($field === 'beitrittsdatum' && $v !== '') {
-                $v = date('d.m.Y', strtotime($v));
-            }
-            // Formel-Injection verhindern (=, +, -, @ am Zellanfang würde Excel ausführen).
-            if ($v !== '' && strpbrk($v[0], '=+-@') !== false) {
-                $v = "'" . $v;
-            }
-            $line[] = $v;
-        }
-        fputcsv($fh, $line, ';', '"', '');
-    }
-    rewind($fh);
-    $csv = stream_get_contents($fh);
-    fclose($fh);
-    return $csv;
-}
-
 function texEscape(string $s): string
 {
     return strtr($s, [

@@ -78,23 +78,6 @@ test('normalizeP1Key: falsche Länge oder Nicht-Hex -> null', function () {
     assertSame(null, normalizeP1Key(null));
 });
 
-test('Sammelliste P1: CSV mit BOM, Semikolon, Kopfzeile und Datum TT.MM.JJJJ', function () {
-    $csv = p1SammellisteCsv([[
-        'last_name' => 'Muster', 'first_name' => 'Max', 'address' => 'Teststraße 1', 'zip' => '9560',
-        'city' => 'Feldkirchen', 'zaehlpunkt_nr' => 'AT0070000000000000000000000000001', 'meter_code' => '1234567890123',
-        'beitrittsdatum' => '2026-07-14', 'vollmacht_p1' => 'ja',
-    ]]);
-    assertSame("\xEF\xBB\xBF", substr($csv, 0, 3));
-    $lines = explode("\n", trim(substr($csv, 3)));
-    assertSame('Nachname;Vorname;Straße;PLZ;Ort;Zählpunktnummer;Zählernummer;"Beitrittsdatum (Vollmacht)";"Vollmacht umfasst P1"', $lines[0]);
-    assertSame('Muster;Max;"Teststraße 1";9560;Feldkirchen;AT0070000000000000000000000000001;1234567890123;14.07.2026;ja', $lines[1]);
-});
-test('Sammelliste P1: Formel-Injection in Excel wird entschärft', function () {
-    $csv = p1SammellisteCsv([['last_name' => '=HYPERLINK("x")', 'first_name' => '@SUMME(A1)']]);
-    assertContains("'=HYPERLINK", $csv);
-    assertContains("'@SUMME", $csv);
-});
-
 test('extractOrtFromAddress: Ort ohne PLZ aus der letzten Adresszeile', function () {
     assertSame('St. Nikolai', extractOrtFromAddress('Eichenweg 2, 9560 St. Nikolai'));
     assertSame('Wien', extractOrtFromAddress('1010 Wien'));

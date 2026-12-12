@@ -1,7 +1,7 @@
 <?php
 // Standardfassung (bisheriger Text). Gilt, solange unter /portal/dokumente keine eigene
 // Fassung gespeichert wurde. Inhaltlich nicht hier ändern, sondern im Portal-Editor.
-$legalStand = '21. November 2026';
+$legalStand = '12. Dezember 2026';
 ?>
 <h2>1. Geltungsbereich</h2>
 <p>
@@ -70,8 +70,9 @@ $legalStand = '21. November 2026';
     Der Betrieb der Ausleseeinheit ist verpflichtender Bestandteil der Teilnahme an der EEG. Das
     Mitglied verpflichtet sich, die Ausleseeinheit nach Bereitstellung in Betrieb zu nehmen,
     dauerhaft betriebsbereit zu halten und die dafür erforderliche Freischaltung der
-    P1-Kundenschnittstelle beim Netzbetreiber zu veranlassen. Die Freischaltung veranlasst das
-    Mitglied selbst oder die EEG aufgrund der in der Beitrittserklärung erteilten Vollmacht.
+    P1-Kundenschnittstelle selbst im Kundenportal des Netzbetreibers zu beantragen sowie den
+    zählerspezifischen Schlüssel an die EEG zu übermitteln. Auf Wunsch unterstützt der Vorstand
+    das Mitglied dabei.
   </li>
   <li>
     Die Ausleseeinheit befindet sich derzeit in Entwicklung. Der Zeitpunkt der Bereitstellung wird

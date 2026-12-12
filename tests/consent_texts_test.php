@@ -24,8 +24,9 @@ test('Zustimmungen: jede Fassung hat alle sechs Punkte mit Kurz- und Langfassung
     }
 });
 
-test('Zustimmungen: aktuelle Fassung ist v2, Bestandsfassungen v1-online/v1-offline existieren', function () {
-    assertSame('v2', consentCurrentVersion());
+test('Zustimmungen: aktuelle Fassung ist v3, Bestandsfassungen v1-online/v1-offline existieren', function () {
+    assertSame('v3', consentCurrentVersion());
+    assertTrue(consentVersion('v2') !== null);
     assertTrue(consentVersion('v1-online') !== null);
     assertTrue(consentVersion('v1-offline') !== null);
     assertSame(null, consentVersion('gibt-es-nicht'));
@@ -43,6 +44,32 @@ test('Zustimmungen v2: Vollmacht enthält den P1-Passus (Kundenschnittstelle + S
     assertFalse(consentCoversP1('v1-online'));
     assertFalse(consentCoversP1('v1-offline'));
     assertFalse(consentCoversP1(null));
+});
+
+test('Zustimmungen v3: Vollmacht ohne P1-Antrag, P1 beantragt das Mitglied selbst (Ausleseeinheit-Zustimmung)', function () use ($ctCommunity) {
+    $voll = consentText('v3', 'zustimmung_vollmacht', 'lang', $ctCommunity);
+    assertContains('(a) die Abgabe der Zustimmungserklärung zur Teilnahme und', $voll);
+    assertContains('(b) die Zustimmung zur Übermittlung der Viertelstundenwerte', $voll);
+    assertFalse(str_contains($voll, 'P1'), 'Vollmacht v3 darf keinen P1-Passus enthalten');
+    assertFalse(str_contains($voll, 'Schlüssel'), 'Vollmacht v3 darf keinen Schlüssel-Passus enthalten');
+    assertFalse(str_contains(consentText('v3', 'zustimmung_vollmacht', 'kurz', $ctCommunity), 'P1'));
+    assertFalse(consentCoversP1('v3'));
+    $agb = consentText('v3', 'zustimmung_agb', 'lang', $ctCommunity);
+    assertContains('verpflichtender Bestandteil der Teilnahme ist. Die Freischaltung der Kundenschnittstelle (P1) beantrage ich selbst im Kundenportal der Kärnten Netz GmbH', $agb);
+    assertContains('übermittle den zählerspezifischen Schlüssel an die EEG; auf Wunsch unterstützt mich der Vorstand dabei.', $agb);
+    assertContains('P1-Freischaltung beantrage ich selbst bei Kärnten Netz und gebe den Schlüssel an die EEG weiter (nur für die Ausleseeinheit, vertraulich).', consentText('v3', 'zustimmung_agb', 'kurz', $ctCommunity));
+    assertSame('2026-12-12', consentVersion('v3')['gueltig_ab']);
+});
+
+test('Zustimmungen: v3 ändert nur Vollmacht und AGB/Ausleseeinheit, alle anderen Texte wortgleich mit v2; v2 unverändert', function () use ($ctCommunity) {
+    foreach (['zustimmung_mitgliedschaft', 'zustimmung_widerrufsfrist', 'zustimmung_email_kommunikation', 'zustimmung_datenschutz'] as $field) {
+        foreach (['kurz', 'lang'] as $variant) {
+            assertSame(consentText('v2', $field, $variant, $ctCommunity), consentText('v3', $field, $variant, $ctCommunity), "$field/$variant");
+        }
+    }
+    $v2agb = consentText('v2', 'zustimmung_agb', 'lang', $ctCommunity);
+    assertSame($v2agb, substr(consentText('v3', 'zustimmung_agb', 'lang', $ctCommunity), 0, strlen($v2agb)), 'v3-AGB-Text beginnt mit dem v2-Text');
+    assertContains('(c) die Beantragung der Freischaltung der Kundenschnittstelle (P1)', consentText('v2', 'zustimmung_vollmacht', 'lang', $ctCommunity));
 });
 
 test('Zustimmungen v2: Datenschutz ist eine Kenntnisnahme, keine Einwilligung', function () use ($ctCommunity) {
@@ -108,6 +135,11 @@ test('Online-PDF: Kurzfassung der akzeptierten Version + Versionshinweis mit Lin
     assertSame(6, substr_count($blk['liste'], '\\item[\\cbon]'));
     assertContains('P1-Kundenschnittstelle samt Schlüssel', $blk['liste']);
     assertContains('Fassung vom 07.11.2026 (Version v2)', $blk['hinweis']);
+    $b3 = onlineBeitrittConsentLatex(['consent_version' => 'v3'] + array_fill_keys(array_keys(consentFields()), 't'), $ctCommunity);
+    assertSame('v3', $b3['version']);
+    assertFalse(str_contains($b3['liste'], 'Kundenschnittstelle samt Schlüssel'));
+    assertContains('P1-Freischaltung beantrage ich selbst bei Kärnten Netz', $b3['liste']);
+    assertContains('Fassung vom 12.12.2026 (Version v3)', $b3['hinweis']);
     foreach (['zustimmungen', 'statuten', 'agb', 'preisliste', 'datenschutz'] as $doc) {
         assertContains('rc108175/\\allowbreak{}' . $doc, $blk['hinweis']);
     }
@@ -124,15 +156,16 @@ test('Online-PDF: alter Antrag ohne Version -> v1-online (damals gezeigter Text)
     assertSame(6, substr_count($unchecked['liste'], '\\item[\\cb]'));
 });
 
-test('Offline-Formular: Langfassung v2, SEPA-Text und Stammdaten aus der EEG', function () use ($ctCommunity) {
+test('Offline-Formular: Langfassung v3, SEPA-Text und Stammdaten aus der EEG', function () use ($ctCommunity) {
     $vars = offlineBeitrittserklaerungVars($ctCommunity);
     assertSame('108175', $vars['EEG_RC']);
     assertSame('Eichenweg 2, 9560 St. Nikolai', $vars['EEG_ADRESSE']);
     assertSame('office@stromfueralle.at', $vars['KONTAKT_EMAIL'], 'Fallback ohne contact_email');
     assertSame(6, substr_count($vars['RAW_ZUSTIMMUNGEN_LISTE'], '\\item '));
-    assertContains('(c) die Beantragung der Freischaltung der Kundenschnittstelle (P1)', $vars['RAW_ZUSTIMMUNGEN_LISTE']);
+    assertFalse(str_contains($vars['RAW_ZUSTIMMUNGEN_LISTE'], '(c) die Beantragung der Freischaltung'));
+    assertContains('beantrage ich selbst im Kundenportal der Kärnten Netz GmbH', $vars['RAW_ZUSTIMMUNGEN_LISTE']);
     assertContains('Ich erkläre ausdrücklich', $vars['RAW_SEPA_TEXT']);
-    assertContains('Version v2', $vars['RAW_ZUSTIMMUNGEN_HINWEIS']);
+    assertContains('Version v3', $vars['RAW_ZUSTIMMUNGEN_HINWEIS']);
     $withContact = offlineBeitrittserklaerungVars($ctCommunity + ['contact_email' => 'info@example.org', 'contact_phone' => '+43 1 234']);
     assertContains('info@example.org', $withContact['RAW_KONTAKT']);
     assertContains('Tel.\\ +43 1 234', $withContact['RAW_KONTAKT']);
@@ -190,9 +223,9 @@ test('consentCurrentVersion: EEG-Fassung vor Plattform-Standard, ohne Ausleseein
     try {
         $a = ['id' => 'aaa', 'marktpartner_id' => 'RC1', 'name' => 'A'];
         $b = ['id' => 'bbb', 'marktpartner_id' => 'RC2', 'name' => 'B', 'uses_ausleseeinheit' => 'f'];
-        assertSame('v2', consentCurrentVersion($a));
+        assertSame('v3', consentCurrentVersion($a));
         assertSame('v2-ohne-ae', consentCurrentVersion($b));
-        assertSame('v2', consentCurrentVersion());
+        assertSame('v3', consentCurrentVersion());
 
         $row = ['community_id' => 'aaa', 'gueltig_ab' => '2026-11-08', 'texts' => json_encode([
             'zustimmung_vollmacht' => ['kurz' => 'Eigene Vollmacht.', 'lang' => 'Eigene Vollmacht inkl. P1.'],
@@ -202,8 +235,8 @@ test('consentCurrentVersion: EEG-Fassung vor Plattform-Standard, ohne Ausleseein
         assertSame('v2-ohne-ae', consentCurrentVersion($b), 'andere EEG bleibt beim Standard');
         assertSame('Eigene Vollmacht.', consentText('rc1-1', 'zustimmung_vollmacht', 'kurz', $a));
         assertTrue(consentCoversP1('rc1-1'));
-        // Nicht ausgefüllte Punkte werden aus v2 ergänzt, nie leer.
-        assertSame(consentText('v2', 'zustimmung_agb', 'lang', $a), consentText('rc1-1', 'zustimmung_agb', 'lang', $a));
+        // Nicht ausgefüllte Punkte werden aus v3 ergänzt, nie leer.
+        assertSame(consentText('v3', 'zustimmung_agb', 'lang', $a), consentText('rc1-1', 'zustimmung_agb', 'lang', $a));
         assertSame('Fassung der Energiegemeinschaft vom 08.11.2026', consentVersion('rc1-1')['bezeichnung']);
 
         $newer = ['community_id' => 'aaa', 'gueltig_ab' => '2026-11-09', 'texts' => '{}'];

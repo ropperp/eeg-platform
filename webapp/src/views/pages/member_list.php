@@ -5,19 +5,13 @@ $statusLabel = ['none' => '—', 'created' => 'Erstellt', 'signed' => icon('chec
 // statt Vertragsstatus die Zählpunktnummer für Bezug/Einspeisung -- das ist für sie die
 // praktisch relevantere Information (Patrick, 30.07.2026).
 $contractsEnabled = $contractsEnabled ?? true;
-// EEG ohne Ausleseeinheiten: Zähler-Status-Spalte/-Filter und P1-Sammelliste ausblenden (08.11.2026).
+// EEG ohne Ausleseeinheiten: Zähler-Status-Spalte/-Filter ausblenden (08.11.2026).
 $usesAE = activeCommunityUsesAusleseeinheit();
 ?>
 
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;margin-bottom:1.5rem">
   <h2><?= icon('users-three') ?> Mitglieder</h2>
   <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-    <?php if ($usesAE): ?>
-    <a href="/portal/p1-sammelliste.csv" class="btn btn-secondary"
-       title="Alle aktiven Zählpunkte ohne hinterlegten P1-Schlüssel -- für die Anfrage beim Netzbetreiber">
-      <?= icon('download-simple') ?> Sammelliste P1-Freischaltung (CSV)
-    </a>
-    <?php endif; ?>
     <a href="/portal/members/new" class="btn btn-primary">+ Mitglied anlegen</a>
   </div>
 </div>
