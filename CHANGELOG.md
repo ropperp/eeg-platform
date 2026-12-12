@@ -19,6 +19,20 @@ getesteter Stand deployen oder dorthin zurückrollen (siehe „Bestimmte Version
 ## [Unreleased]
 Änderungen, die noch keinem Versions-Tag zugeordnet sind, sammeln sich hier.
 
+### P1-Schlüssel nicht mehr per Vollmacht – Zustimmungen v3 (12.12.2026)
+- Kärnten Netz bestätigt: eine gesammelte P1-Freischaltung durch die EEG mit Vollmacht ist nicht mehr möglich. Jedes
+  Mitglied beantragt die Freischaltung selbst im Kundenportal des Netzbetreibers und gibt den zählerspezifischen
+  Schlüssel an die EEG weiter; auf Wunsch hilft der Vorstand.
+- Neue Zustimmungsfassung **v3** (Stand 12.12.2026, aktuell für neue Beitritte): die Vollmacht enthält keinen P1-/Schlüssel-
+  Punkt mehr; die Zustimmung zur Ausleseeinheit (AGB § 7) nennt, dass das Mitglied die Freischaltung selbst beantragt und den
+  Schlüssel übermittelt. Alle übrigen Zustimmungen wortgleich wie v2. v2, v1-online, v1-offline und v2-ohne-ae bleiben
+  unverändert (Archiv `/<rc>/zustimmungen`); Bestandsmitglieder behalten ihre Fassung, keine Migration.
+- AGB § 7 Abs. 2 und Datenschutzerklärung (Schlüssel der Kundenschnittstelle, Netzbetreiber) angepasst, Stand je
+  12.12.2026. Gilt für die Standardfassungen im Code; hat die EEG unter `/portal/dokumente` eine eigene Fassung
+  gespeichert, bleibt diese maßgeblich und muss dort angepasst werden.
+- Entfernt: Export „Sammelliste P1-Freischaltung (CSV)“ (Knopf in der Mitgliederliste, Route `/portal/p1-sammelliste.csv`).
+  Schlüssel-Eingabe und -Speicherung im Portal bleiben.
+
 ### Viertes Design „Modern“ und Schalter für den Hero-Banner (11.12.2026)
 - Neues Design **Modern** (Admin → Einstellungen → Design): tiefgrüne Seitenleiste, weiße Flächen mit feinen Linien,
   kräftige enge Überschriften in der Systemschrift, Sonnengelb als einziger Akzent (aktiver Menüpunkt, Hauptknopf auf

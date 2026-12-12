@@ -3,7 +3,7 @@
 // Rechtsgrundlage, Weitergabe und Speicherdauer gelten für alle EEGs und stehen seit 08.11.2026
 // im allgemeinen Teil (legal_defaults/plattform/datenschutz.php); hier nur das EEG-Spezifische.
 // Standardfassung; Änderungen durch den Obmann unter /portal/dokumente.
-$legalStand = '8. November 2026';
+$legalStand = '12. Dezember 2026';
 ?>
 <h2>Verantwortlicher</h2>
 <p>
@@ -16,8 +16,7 @@ $legalStand = '8. November 2026';
 <p>
   Zuständiger Netzbetreiber ist die Kärnten Netz GmbH. Von ihr stammen die Energiedaten der
   Zählpunkte (über EDA) sowie der zählerspezifische Schlüssel der P1-Kundenschnittstelle, den
-  die EEG aufgrund der Vollmacht in der Beitrittserklärung anfordert, sofern ihn das Mitglied
-  nicht selbst bereitstellt.
+  das Mitglied dort selbst anfordert und der EEG übermittelt.
 </p>
 
 <h2>Echtzeit-Zählerdaten über die Ausleseeinheit</h2>
@@ -52,9 +51,9 @@ $legalStand = '8. November 2026';
 </p>
 <p>
   <strong>Schlüssel der Kundenschnittstelle (P1):</strong> Die Daten der P1-Kundenschnittstelle
-  sind vom Netzbetreiber verschlüsselt. Den dafür nötigen zählerspezifischen Schlüssel fordert
-  die EEG aufgrund der in der Beitrittserklärung erteilten Vollmacht bei der Kärnten Netz GmbH an,
-  oder das Mitglied stellt ihn selbst bereit.
+  sind vom Netzbetreiber verschlüsselt. Den zählerspezifischen Schlüssel stellt die Kärnten Netz
+  GmbH im Kundenportal des Mitglieds bereit. Das Mitglied fordert ihn dort selbst an und
+  übermittelt ihn der EEG.
 </p>
 <ul>
   <li><strong>Zweck:</strong> ausschließlich die Entschlüsselung der Daten der Ausleseeinheit.</li>

@@ -2103,43 +2103,6 @@ $router->get('/portal/members/:id/metering-points/:mpid/p1-key', function ($para
 });
 
 /**
- * Sammelliste P1-Freischaltung (CSV) für die Anfrage beim Netzbetreiber: alle aktiven
- * Zählpunkte aktiver Mitglieder, für die noch KEIN P1-Schlüssel hinterlegt ist. Spalten siehe
- * p1SammellisteColumns() -- bewusst dort zentral, weil die Formatvorgaben von Kärnten Netz noch
- * ausstehen. "Vollmacht umfasst P1" zeigt, ob das Mitglied die Vollmacht in einer Fassung
- * erteilt hat, die die P1-Freischaltung abdeckt (erst ab Zustimmungs-Fassung v2).
- * Eigener Pfad außerhalb von /portal/members/..., damit /portal/members/:id ihn nicht schluckt.
- */
-$router->get('/portal/p1-sammelliste.csv', function () {
-    Auth::requireLogin(); Auth::requireRole('manager');
-    denyDemoFileDownload();
-    $communityId = Auth::activeCommunityId();
-    DB::setCommunity($communityId);
-    $rows = DB::fetchAll(
-        "SELECT m.last_name, m.first_name, m.address, m.zip, m.city, m.beitrittsdatum, m.consent_version,
-                mp.zaehlpunkt_nr, mp.meter_code
-         FROM metering_points mp
-         JOIN members m ON m.id = mp.member_id
-         WHERE mp.community_id = ? AND mp.active = true AND mp.p1_key_enc IS NULL
-           AND mp.mirror_source_metering_point_id IS NULL
-           AND m.status = 'active' AND m.is_demo = false
-         ORDER BY m.last_name, m.first_name, mp.zaehlpunkt_nr",
-        [$communityId]
-    );
-    foreach ($rows as &$r) {
-        $r['vollmacht_p1'] = consentCoversP1($r['consent_version'])
-            ? 'ja'
-            : 'nein (Fassung ' . ($r['consent_version'] ?: 'unbekannt') . ')';
-    }
-    unset($r);
-    logAudit($communityId, 'p1_key.export', null, null, 'Sammelliste P1-Freischaltung exportiert (' . count($rows) . ' Zählpunkte)');
-    header('Content-Type: text/csv; charset=UTF-8');
-    header('Content-Disposition: attachment; filename="p1-freischaltung-' . date('Y-m-d') . '.csv"');
-    header('Cache-Control: no-store');
-    echo p1SammellisteCsv($rows);
-});
-
-/**
  * WLAN-Diagnoseinfos eines Zählpunkts (SSID/IP/Passwort) auf Abruf statt beim Seitenaufbau
  * mitzuschicken -- das entschlüsselte Passwort landet so nicht unnötig im initialen HTML
  * (z.B. Browser-Cache, Screenshot der Seite), sondern nur wenn Obmann/Admin aktiv auf

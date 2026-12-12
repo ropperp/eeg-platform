@@ -25,7 +25,7 @@ declare(strict_types=1);
  * Aufzählungspunkte -- HTML macht daraus <br>, LaTeX \newline.
  */
 
-const CONSENT_CURRENT_VERSION = 'v2';
+const CONSENT_CURRENT_VERSION = 'v3';
 
 /** Reihenfolge und Titel der sechs Zustimmungen (= DB-Spalten membership_applications/members). */
 function consentFields(): array
@@ -62,6 +62,44 @@ function consentVersions(): array
     // EEG-eigene Fassungen (Tabelle consent_versions, vom Obmann unter /portal/dokumente gepflegt)
     // stehen vor den Plattform-Fassungen -- siehe consentRegisterVersions().
     return consentRegisteredVersions() + [
+        'v3' => [
+            'bezeichnung' => 'Fassung 3 (Vollmacht ohne P1-Antrag, Schlüssel vom Mitglied)',
+            'gueltig_ab'  => '2026-12-12',
+            'vollmacht_p1' => false,
+            'texte' => [
+                'zustimmung_mitgliedschaft' => [
+                    'kurz' => 'Ich beantrage die Mitgliedschaft im Verein und nehme die Vereinsstatuten zur Kenntnis.',
+                    'lang' => 'Ich beantrage die Mitgliedschaft im Verein „{eeg_name}“ und werde damit gleichzeitig Teilnehmer:in der Erneuerbare-Energie-Gemeinschaft (EEG). Ich nehme die Vereinsstatuten (stromfueralle.at/{rc}/statuten) zur Kenntnis und bestätige, dass die oben angeführten Daten korrekt sind.',
+                ],
+                'zustimmung_vollmacht' => [
+                    'kurz' => 'Ich bevollmächtige den Vorstand, mich gegenüber Behörden, dem Netzbetreiber und Energieversorgern in allen für die Teilnahme erforderlichen Belangen zu vertreten (insbesondere Zustimmungserklärung und Übermittlung der Viertelstundenwerte). Jederzeit per E-Mail widerrufbar.',
+                    'lang' => "Ich bevollmächtige den Vorstand der EEG, mich in allen zur Teilnahme, Anmeldung und Abwicklung der Energiegemeinschaft erforderlichen Belangen gegenüber Behörden, dem Netzbetreiber (Kärnten Netz GmbH) und Energieversorgern zu vertreten. Dies umfasst insbesondere\n"
+                        . "(a) die Abgabe der Zustimmungserklärung zur Teilnahme und\n"
+                        . "(b) die Zustimmung zur Übermittlung der Viertelstundenwerte über das Netzkundenportal bzw. den EDA-Marktprozess.\n"
+                        . 'Die Vollmacht ist jederzeit schriftlich (per E-Mail) widerrufbar.',
+                ],
+                'zustimmung_widerrufsfrist' => [
+                    'kurz' => 'Ich stimme dem Beginn der Stromzuteilung vor Ablauf der 14-tägigen Widerrufsfrist zu.',
+                    'lang' => 'Ich stimme zu, dass die Stromzuteilung bereits vor Ablauf der 14-tägigen Widerrufsfrist beginnt. Ich kann diese Beitrittserklärung binnen 14 Tagen schriftlich (per E-Mail) widerrufen (stromfueralle.at/{rc}/widerruf).',
+                ],
+                'zustimmung_email_kommunikation' => [
+                    'kurz' => 'Ich stimme der Zustellung von Rechnungen und Dokumenten per E-Mail zu.',
+                    'lang' => 'Ich stimme der Zustellung von Rechnungen sowie beitritts- und vereinsrelevanten Dokumenten per E-Mail an die oben angeführte Adresse zu.',
+                ],
+                // Bewusst keine Einwilligung mehr ("Ich nehme zur Kenntnis"): Rechtsgrundlage ist
+                // Art. 6 Abs. 1 lit. b/c/f DSGVO, keine Einwilligung nach lit. a -- eine
+                // "Einwilligung" wäre jederzeit widerrufbar und würde die Abrechnung blockieren.
+                'zustimmung_datenschutz' => [
+                    'kurz' => 'Ich nehme die Datenschutzerklärung zur Kenntnis.',
+                    'lang' => 'Ich nehme zur Kenntnis, dass die EEG meine Stamm-, Erzeugungs- und Verbrauchsdaten zur Abwicklung der Mitgliedschaft verarbeitet, speichert und im erforderlichen Umfang mit dem Netzbetreiber und beauftragten Dienstleistern (Auftragsverarbeiter iSd DSGVO) austauscht. Insbesondere verwendet die vom Verein beauftragte Abrechnungsplattform (stromfueralle.at) meine Daten zur Verbrauchs- und Erzeugungsabrechnung, zur Live-Visualisierung in meinem persönlichen Online-Zugang sowie für den Betrieb der Ausleseeinheit. Details siehe Datenschutzerklärung (stromfueralle.at/{rc}/datenschutz).',
+                ],
+                'zustimmung_agb' => [
+                    'kurz' => 'Ich habe Preisliste und AGB (inkl. verpflichtender Ausleseeinheit) gelesen und akzeptiert. P1-Freischaltung beantrage ich selbst bei Kärnten Netz und gebe den Schlüssel an die EEG weiter (nur für die Ausleseeinheit, vertraulich).',
+                    'lang' => 'Ich bestätige, dass ich die geltenden Konditionen laut Tarif- und Preisblatt (stromfueralle.at/{rc}/preisliste) sowie die AGB (stromfueralle.at/{rc}/agb) gelesen, verstanden und akzeptiert habe. Mir ist bekannt, dass der Betrieb der Ausleseeinheit für Smart Meter gemäß § 7 der AGB verpflichtender Bestandteil der Teilnahme ist. Die Freischaltung der Kundenschnittstelle (P1) beantrage ich selbst im Kundenportal der Kärnten Netz GmbH und übermittle den zählerspezifischen Schlüssel an die EEG; auf Wunsch unterstützt mich der Vorstand dabei. Der Schlüssel wird ausschließlich für den Betrieb der Ausleseeinheit gemäß § 7 der AGB verwendet und vertraulich behandelt.',
+                ],
+            ],
+        ],
+
         'v2' => [
             'bezeichnung' => 'Fassung 2 (Vollmacht inkl. P1-Kundenschnittstelle)',
             'gueltig_ab'  => '2026-11-07',
@@ -217,13 +255,13 @@ function consentClearRegisteredVersions(): void
 
 /**
  * Wandelt eine Zeile aus consent_versions in das Format von consentVersions() um. Fehlende
- * Punkte (sollte das Formular verhindern) werden aus der Plattform-Fassung v2 ergänzt, damit
+ * Punkte (sollte das Formular verhindern) werden aus der Plattform-Fassung v3 ergänzt, damit
  * nie eine Zustimmung ohne Text angezeigt wird.
  */
 function consentVersionFromRow(array $row): array
 {
     $texts = is_array($row['texts'] ?? null) ? $row['texts'] : (json_decode((string)($row['texts'] ?? ''), true) ?: []);
-    $fallback = consentVersions()['v2']['texte'];
+    $fallback = consentVersions()['v3']['texte'];
     $complete = [];
     foreach (array_keys(consentFields()) as $field) {
         foreach (['kurz', 'lang'] as $variant) {
@@ -299,7 +337,7 @@ function consentText(string $version, string $field, string $variant, array $com
 /**
  * Deckt die in dieser Fassung erteilte Vollmacht auch die Freischaltung der
  * P1-Kundenschnittstelle samt Schlüssel ab? Erst ab v2 -- Bestandsmitglieder mit v1-* haben das
- * so nicht unterschrieben (wichtig für die Sammelliste P1-Freischaltung).
+ * so nicht unterschrieben.
  */
 function consentCoversP1(?string $version): bool
 {
