@@ -4691,10 +4691,10 @@ $router->get('/portal/applications/:id/formular', function ($params) {
             '\\begin{tcolorbox}[colback=egreenlight, colframe=egreen, boxrule=0.6pt, arc=2pt, left=7pt, right=7pt, top=3pt, bottom=3pt]' . "\n"
             . '\\small\\noindent' . "\n"
             . '\\begin{minipage}[t]{7.6cm}' . "\n"
-            . '\\textbf{SEPA-Lastschrift-Mandat:}\\par\\vspace{4pt}' . "\n"
-            . 'IBAN: ' . texEscape($a['iban']) . '\\\\[4pt]' . "\n"
-            . 'BIC: ' . ($a['bic'] ? texEscape($a['bic']) : '--') . '\\\\[4pt]' . "\n"
-            . 'Kontoinhaber:in: ' . texEscape($a['kontoinhaber'] ?: ($a['first_name'] . ' ' . $a['last_name'])) . '\\\\[4pt]' . "\n"
+            . '\\textbf{SEPA-Lastschrift-Mandat:}\\par\\vspace{2pt}' . "\n"
+            . 'IBAN: ' . texEscape($a['iban']) . '\\\\[2pt]' . "\n"
+            . 'BIC: ' . ($a['bic'] ? texEscape($a['bic']) : '--') . '\\\\[2pt]' . "\n"
+            . 'Kontoinhaber:in: ' . texEscape($a['kontoinhaber'] ?: ($a['first_name'] . ' ' . $a['last_name'])) . '\\\\[2pt]' . "\n"
             . 'Adresse (falls abw.): ' . ($a['konto_adresse'] ? texEscape($a['konto_adresse']) : '--') . "\n"
             . '\\end{minipage}\\hfill' . "\n"
             . '\\begin{minipage}[t]{8.8cm}' . "\n"
@@ -4702,7 +4702,7 @@ $router->get('/portal/applications/:id/formular', function ($params) {
             // ältere Online-Anträge haben ihn nicht gesehen, also auch nicht im Nachdruck.
             . '\\scriptsize ' . texEscape(sepaMandateText($community, $consentVersionA !== 'v1-online')) . "\n"
             . '\\end{minipage}\\par' . "\n"
-            . '\\vspace{1cm}\\noindent' . "\n"
+            . '\\vspace{0.55cm}\\noindent' . "\n"
             . $sepaSigBox . '\\rule{6.5cm}{0.4pt}\\\\[1pt]' . "\n"
             . '{\\scriptsize Unterschrift (Kontoinhaber:in)}\\hfill{\\scriptsize Unterschrieben am ' . $sepaSignedAt . '}' . "\n"
             . '\\end{tcolorbox}';

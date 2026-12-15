@@ -19,6 +19,13 @@ getesteter Stand deployen oder dorthin zurückrollen (siehe „Bestimmte Version
 ## [Unreleased]
 Änderungen, die noch keinem Versions-Tag zugeordnet sind, sammeln sich hier.
 
+### Online-Beitrittserklärung wieder einseitig (15.12.2026)
+- Durch den längeren Kurztext der AGB-Zustimmung in v3 rutschte nur die grüne Fußzeile der Online-Beitrittserklärung
+  (PDF) auf eine zweite Seite. Zustimmungen jetzt in 7,6 pt mit engeren Abständen, SEPA-Kasten und Abschnittsabstände
+  kompakter; es bleibt ca. 1 cm Reserve. Die PDF wird bei jedem Aufruf neu erzeugt, also gilt das auch für bereits
+  eingereichte Anträge. **Auf dem Server:** liegt `beitrittserklaerung_formular.tex` in `/opt/eeg/latex-templates/`, gewinnt
+  diese Datei gegen die neue (siehe CLAUDE.md, LaTeX-Vorlagen) -- löschen und `latex-service` neu bauen.
+
 ### P1-Schlüssel nicht mehr per Vollmacht – Zustimmungen v3 (12.12.2026)
 - Kärnten Netz bestätigt: eine gesammelte P1-Freischaltung durch die EEG mit Vollmacht ist nicht mehr möglich. Jedes
   Mitglied beantragt die Freischaltung selbst im Kundenportal des Netzbetreibers und gibt den zählerspezifischen
