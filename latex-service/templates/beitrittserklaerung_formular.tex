@@ -35,7 +35,7 @@
   \draw[black, line width=1.4pt] (0.04,0.28) -- (0.28,0.04);
 \end{tikzpicture}\,}
 \newcommand{\sectionbar}[1]{%
-  \par\vspace{6pt}\noindent
+  \par\vspace{4pt}\noindent
   \begin{tikzpicture}
     \node[fill=turkisverlauf, text=white, rounded corners=2.5pt,
           inner xsep=8pt, inner ysep=3pt, font=\bfseries\small] {#1};
@@ -133,20 +133,23 @@ Sind Sie bereits in einer anderen EEG/BEG? \quad <<<RAW_ANDERE_EEG_JA>>> Ja \qua
 % RECHTLICHE ZUSTIMMUNGEN
 % =====================================================
 
-\vspace{-2pt}
+\vspace{-4pt}
 \sectionbar{Rechtliche Zustimmungen \& Erklärungen}
 
-{\footnotesize
-\begin{itemize}[leftmargin=1.5em, labelsep=0.6em, itemsep=1.5pt, topsep=2pt, parsep=0pt]
+% Seit Version v3 (12.12.2026) ist der Kurztext der AGB-Zustimmung länger -- damit die Erklärung einseitig
+% bleibt, stehen die Zustimmungen in 7,6/8,8 pt mit engeren Abständen (Patrick, 15.12.2026).
+{\fontsize{7.6}{8.8}\selectfont
+\begin{itemize}[leftmargin=1.5em, labelsep=0.5em, itemsep=0.6pt, topsep=1pt, parsep=0pt]
 <<<RAW_ZUSTIMMUNGEN_LISTE>>>
 \end{itemize}
-\vspace{2pt}
-{\scriptsize\color{boxgray}\sloppy <<<RAW_ZUSTIMMUNGEN_HINWEIS>>>\par}
+\vspace{1pt}
+{\fontsize{6.6}{7.8}\selectfont\color{boxgray}\sloppy <<<RAW_ZUSTIMMUNGEN_HINWEIS>>>\par}
 }
 
 % =====================================================
 % UNTERSCHRIFT
 % =====================================================
+\typeout{SLACK \the\dimexpr\pagegoal-\pagetotal\relax}
 \vfill
 \noindent
 \begin{minipage}[t]{7.5cm}
@@ -159,13 +162,13 @@ Sind Sie bereits in einer anderen EEG/BEG? \quad <<<RAW_ANDERE_EEG_JA>>> Ja \qua
   {\small Unterschrift (Kontoinhaber:in / Mitglied)}
 \end{minipage}
 
-\vspace{0.25cm}
+\vspace{0.12cm}
 {\scriptsize\color{boxgray} Digital unterschrieben am <<<UNTERSCHRIEBEN_AM>>> \textperiodcentered\ IP-Adresse: <<<SIGNER_IP>>>}
 
-\vspace{0.3cm}
+\vspace{0.2cm}
 \begin{tcolorbox}[enhanced, interior style={left color=greenverlauf, right color=turkisverlauf},
                   colframe=egreendark, sharp corners,
-                  boxrule=0pt, left=10pt, right=10pt, top=3pt, bottom=3pt]
+                  boxrule=0pt, left=10pt, right=10pt, top=2pt, bottom=2pt]
 \color{white}\small
 <<<EEG_NAME>>> \;$\cdot$\; ZVR <<<EEG_ZVR>>> \;$\cdot$\; <<<EEG_ADRESSE>>>
 \end{tcolorbox}
