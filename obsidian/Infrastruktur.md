@@ -333,6 +333,12 @@ Support-Tickets. Überblick: `docs/ARCHITEKTUR.md`, Entscheidungen: `docs/adr/` 
 
 ---
 
+## Design-Regeln
+
+Fünf auswählbare Designs (`PLATFORM_DESIGNS`), Farben nur über Variablen, nichts nach „KI-Look“; jede
+Oberflächen-Änderung in allen Designs prüfen (1440/390 px, hell/dunkel). Regeln und Checkliste für ein
+neues Design: `docs/DESIGN.md`.
+
 ## Frontend-Regeln (Content-Security-Policy)
 
 Die Plattform sendet `script-src 'self' 'nonce-…'` und `script-src-attr 'none'` (PHP: `cspPolicy()` in

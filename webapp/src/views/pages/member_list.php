@@ -28,7 +28,7 @@ $usesAE = activeCommunityUsesAusleseeinheit();
 <?php endif; ?>
 
 <?php if (!empty($successTempPw)): ?>
-  <div class="card" style="margin-bottom:1.5rem;border:2px solid #16a34a">
+  <div class="card" style="margin-bottom:1.5rem;border:2px solid var(--ok)">
     <h3 style="color:#15803d;margin-bottom:.75rem"><?= icon('check-circle') ?> Mitglied angelegt — Login-Daten</h3>
     <?php if (!empty($successInviteError)): ?>
       <p style="margin-bottom:.5rem;color:#b91c1c;font-size:.85rem">Einladungs-E-Mail konnte nicht verschickt werden: <code style="font-size:.78rem"><?= htmlspecialchars($successInviteError) ?></code></p>
@@ -186,9 +186,9 @@ $usesAE = activeCommunityUsesAusleseeinheit();
         <td style="text-align:right;font-size:.85rem;white-space:nowrap" data-label="Offen">
           <?php $amount = (float)($m['open_amount'] ?? 0); ?>
           <?php if ($amount > 0): ?>
-            <span style="color:#dc2626;font-weight:600"><?= number_format($amount, 2, ',', '.') ?> €</span>
+            <span style="color:var(--bad);font-weight:600"><?= number_format($amount, 2, ',', '.') ?> €</span>
           <?php else: ?>
-            <span style="color:#16a34a">—</span>
+            <span style="color:var(--ok)">—</span>
           <?php endif; ?>
         </td>
         <td class="rt-hide" style="text-align:center">

@@ -50,7 +50,7 @@ ob_start();
       </div>
       <div>
         <div style="font-size:.78rem;color:var(--gray-600)">Davon aus der EEG gedeckt</div>
-        <div style="font-size:1.4rem;font-weight:700;color:#16a34a"><?= number_format($data['total_gemeinschaft_kwh'], 2, ',', '.') ?> kWh</div>
+        <div style="font-size:1.4rem;font-weight:700;color:var(--ok)"><?= number_format($data['total_gemeinschaft_kwh'], 2, ',', '.') ?> kWh</div>
       </div>
       <div>
         <div style="font-size:.78rem;color:var(--gray-600)">Anteil Eigendeckung</div>
@@ -68,7 +68,7 @@ ob_start();
       <polyline points="<?= implode(' ', $gemPoints) ?>" fill="none" stroke="#16a34a" stroke-width="1.5" />
     </svg>
     <div style="display:flex;gap:1.5rem;margin-top:.75rem;font-size:.8rem;color:var(--gray-600)">
-      <span><span style="display:inline-block;width:.8rem;height:.8rem;background:#86efac;border:1px solid #16a34a;margin-right:.35rem;vertical-align:middle"></span>aus der EEG gedeckt</span>
+      <span><span style="display:inline-block;width:.8rem;height:.8rem;background:#86efac;border:1px solid var(--ok);margin-right:.35rem;vertical-align:middle"></span>aus der EEG gedeckt</span>
       <span><span style="display:inline-block;width:.8rem;height:.8rem;background:#cbd5e1;border:1px solid #475569;margin-right:.35rem;vertical-align:middle"></span>zusätzlich aus dem Netz</span>
     </div>
   <?php endif; ?>

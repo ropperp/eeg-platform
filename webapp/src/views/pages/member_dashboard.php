@@ -157,10 +157,10 @@ ob_start();
   <?php elseif (round($currentNetPowerW) == 0): ?>
     <div class="stat-value stat-value-text">aktuell kein Bezug und keine Einspeisung</div>
   <?php elseif ($currentNetPowerW > 0): ?>
-    <div class="stat-value" style="color:#dc2626"><?= icon('arrow-down') ?> <?= number_format($currentNetPowerW, 0, ',', '') ?> W</div>
+    <div class="stat-value" style="color:var(--bad)"><?= icon('arrow-down') ?> <?= number_format($currentNetPowerW, 0, ',', '') ?> W</div>
     <div class="stat-label">wird gerade bezogen</div>
   <?php else: ?>
-    <div class="stat-value" style="color:#16a34a"><?= icon('arrow-up') ?> <?= number_format(abs($currentNetPowerW), 0, ',', '') ?> W</div>
+    <div class="stat-value" style="color:var(--ok)"><?= icon('arrow-up') ?> <?= number_format(abs($currentNetPowerW), 0, ',', '') ?> W</div>
     <div class="stat-label">wird gerade eingespeist</div>
   <?php endif; ?>
   </div>
@@ -180,10 +180,10 @@ setInterval(async () => {
     } else if (Math.round(d.net_w) === 0) {
       tile.innerHTML = '<div class="stat-value stat-value-text">aktuell kein Bezug und keine Einspeisung</div>';
     } else if (d.net_w > 0) {
-      tile.innerHTML = '<div class="stat-value" style="color:#dc2626">' + icon('arrow-down') + ' ' + Math.round(d.net_w).toLocaleString('de-AT') + ' W</div>'
+      tile.innerHTML = '<div class="stat-value" style="color:var(--bad)">' + icon('arrow-down') + ' ' + Math.round(d.net_w).toLocaleString('de-AT') + ' W</div>'
         + '<div class="stat-label">wird gerade bezogen</div>';
     } else {
-      tile.innerHTML = '<div class="stat-value" style="color:#16a34a">' + icon('arrow-up') + ' ' + Math.round(Math.abs(d.net_w)).toLocaleString('de-AT') + ' W</div>'
+      tile.innerHTML = '<div class="stat-value" style="color:var(--ok)">' + icon('arrow-up') + ' ' + Math.round(Math.abs(d.net_w)).toLocaleString('de-AT') + ' W</div>'
         + '<div class="stat-label">wird gerade eingespeist</div>';
     }
   } catch (e) { /* naechster Versuch in 5s */ }
@@ -301,12 +301,12 @@ function onDashboardRangeChange(v) {
         </div>
         <?php if ($hasConsumer): ?>
         <div style="background:var(--gray-100);border-radius:4px;height:8px;overflow:hidden;margin-bottom:2px">
-          <div style="background:#dc2626;height:100%;width:<?= min(100, round((float)$m['teilnahme_kwh'] / $maxMonthlyKwh * 100)) ?>%"></div>
+          <div style="background:var(--bad);height:100%;width:<?= min(100, round((float)$m['teilnahme_kwh'] / $maxMonthlyKwh * 100)) ?>%"></div>
         </div>
         <?php endif; ?>
         <?php if ($hasProducer): ?>
         <div style="background:var(--gray-100);border-radius:4px;height:8px;overflow:hidden">
-          <div style="background:#16a34a;height:100%;width:<?= min(100, round((float)$m['erzeugung_kwh'] / $maxMonthlyKwh * 100)) ?>%"></div>
+          <div style="background:var(--ok);height:100%;width:<?= min(100, round((float)$m['erzeugung_kwh'] / $maxMonthlyKwh * 100)) ?>%"></div>
         </div>
         <?php endif; ?>
       </div>

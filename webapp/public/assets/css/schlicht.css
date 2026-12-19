@@ -195,4 +195,4 @@
 
 /* Seitenkopf der Info-Seiten: ebenes Papier statt Verlauf; Admin-Hinweis im Kopf in Logo-Grün */
 [data-design="schlicht"] .info-hero { background: var(--gray-50); border-bottom: 1px solid var(--gray-200); }
-[data-design="schlicht"] span[style*="#16a34a"] { color: var(--green-dark) !important; }
+[data-design="schlicht"] span[style*="var(--ok)"] { color: var(--green-dark) !important; }

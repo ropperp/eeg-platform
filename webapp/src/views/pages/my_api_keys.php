@@ -27,7 +27,7 @@
 </div>
 
 <?php if (!empty($newApiKey)): ?>
-<div class="card" style="margin-bottom:1.5rem;border:2px solid #16a34a">
+<div class="card" style="margin-bottom:1.5rem;border:2px solid var(--ok)">
   <h3 style="color:#15803d;margin-bottom:.75rem"><?= icon('check-circle') ?> API-Key erstellt</h3>
   <p style="margin-bottom:.5rem;font-size:.85rem">
     Bitte jetzt kopieren -- aus Sicherheitsgründen wird dieser Key nur dieses eine Mal angezeigt:

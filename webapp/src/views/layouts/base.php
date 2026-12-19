@@ -50,6 +50,9 @@
   <?php if ($siteDesign === 'modern'): ?>
   <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('/assets/css/modern.css')) ?>">
   <?php endif; ?>
+  <?php if ($siteDesign === 'sand'): ?>
+  <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('/assets/css/sand.css')) ?>">
+  <?php endif; ?>
   <?php if ($siteDesign === 'glas'): ?>
   <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('/assets/css/site-glass.css')) ?>">
   <?php endif; ?>

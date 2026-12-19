@@ -157,7 +157,7 @@ ob_start();
                           <td><?= htmlspecialchars($ei['label']) ?></td>
                           <td><?= htmlspecialchars((string)$ei['quantity']) ?></td>
                           <td><?= htmlspecialchars($ei['unit']) ?></td>
-                          <td style="<?= (float)$ei['amount_eur'] < 0 ? 'color:#16a34a' : '' ?>">
+                          <td style="<?= (float)$ei['amount_eur'] < 0 ? 'color:var(--ok)' : '' ?>">
                             <?= number_format((float)$ei['amount_eur'], 2, ',', '.') ?> €
                           </td>
                           <td>

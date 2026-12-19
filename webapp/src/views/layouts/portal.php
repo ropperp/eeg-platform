@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<?php $portalDesign = platformDesign(); // 'klassisch' | 'glas' | 'schlicht' | 'modern', Platform-Admin -> Einstellungen -> Design ?>
+<?php $portalDesign = platformDesign(); // 'klassisch' | 'glas' | 'schlicht' | 'modern' | 'sand', Platform-Admin -> Einstellungen -> Design ?>
 <html lang="de" data-design="<?= $portalDesign ?>">
 <head>
   <meta charset="UTF-8">
@@ -16,6 +16,9 @@
   <?php endif; ?>
   <?php if ($portalDesign === 'modern'): ?>
   <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('/assets/css/modern.css')) ?>">
+  <?php endif; ?>
+  <?php if ($portalDesign === 'sand'): ?>
+  <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('/assets/css/sand.css')) ?>">
   <?php endif; ?>
   <?php if ($portalDesign === 'schlicht'): ?>
   <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('/assets/css/schlicht.css')) ?>">
@@ -99,7 +102,7 @@
       <?php elseif ($ar && $activeRoleName !== 'platform_admin'): ?>
         <span style="font-size:.85rem;color:var(--gray-600)"><?= htmlspecialchars($ar['community_name'] ?? '') ?></span>
       <?php elseif ($isPlatformAdmin): ?>
-        <span style="font-size:.85rem;color:#16a34a;font-weight:600">Plattform-Admin</span>
+        <span style="font-size:.85rem;color:var(--ok);font-weight:600">Plattform-Admin</span>
       <?php endif; ?>
 
       <?php if (count($roles) > 1 && !Auth::isImpersonating()): ?>
@@ -159,7 +162,7 @@
         </select>
         <?php if ($anyOtherRoleHasNews): ?>
           <span title="Eine deiner anderen Rollen hat Neuigkeiten (Postfach/Support)"
-                style="position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#dc2626;border:2px solid var(--white)"></span>
+                style="position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--bad);border:2px solid var(--white)"></span>
         <?php endif; ?>
         </div>
         <form id="switch-form" method="post" action="/portal/switch-role" style="display:none">
@@ -211,7 +214,7 @@
         <div class="profile-dropdown" id="profile-dropdown">
           <a href="/portal/profile"><?= icon('user-circle') ?> Profil</a>
           <hr style="margin:.3rem 0;border-color:#f3f4f6">
-          <a href="/portal/logout" style="color:#dc2626"><?= icon('sign-out') ?> Abmelden</a>
+          <a href="/portal/logout" style="color:var(--bad)"><?= icon('sign-out') ?> Abmelden</a>
         </div>
       </div>
     </nav>

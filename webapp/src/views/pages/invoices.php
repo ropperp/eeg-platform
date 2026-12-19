@@ -12,7 +12,7 @@
       <tr>
         <td><?= htmlspecialchars($inv['quartal']) ?></td>
         <td><?= htmlspecialchars($inv['rechnungsnummer']) ?></td>
-        <td style="font-weight:600;<?= $inv['saldo_eur'] < 0 ? 'color:#16a34a' : '' ?>">
+        <td style="font-weight:600;<?= $inv['saldo_eur'] < 0 ? 'color:var(--ok)' : '' ?>">
           <?= number_format((float)$inv['saldo_eur'], 2, ',', '.') ?> EUR
           <?= $inv['saldo_eur'] < 0 ? '(Gutschrift)' : '' ?>
         </td>

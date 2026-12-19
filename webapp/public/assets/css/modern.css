@@ -149,7 +149,7 @@
 [data-design="modern"] .profile-btn:hover { border-color: var(--mo-edge); }
 [data-design="modern"] .profile-dropdown { border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 28, 23, .12); }
 [data-design="modern"] .profile-dropdown a:hover { background: var(--gray-100); text-decoration: none; }
-[data-design="modern"] span[style*="#16a34a"] { color: var(--green-dark) !important; }
+[data-design="modern"] span[style*="var(--ok)"] { color: var(--green-dark) !important; }
 
 /* ─── Website: Startseite ──────────────────────────────────────────────────────────────── */
 /* Gemeinsam (mit und ohne Foto): linksbündig, große kräftige Überschrift, gelber Hauptknopf */

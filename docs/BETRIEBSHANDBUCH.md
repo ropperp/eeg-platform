@@ -1689,3 +1689,12 @@ docker compose up -d --build
 > Danach als Platform-Admin unter Einstellungen → Design „Modern“ wählen und beim Hero-Banner den Haken setzen
 > oder entfernen. Ohne die Migration lehnt die Datenbank den Wert „modern“ ab (Fehlermeldung beim Übernehmen), der
 > Banner bleibt dann an. Rückfall: im selben Reiter ein anderes Design wählen.
+
+> **Einmalig nach dem Update vom 19.12.2026 -- Design „Sand“** (Migration nötig):
+> ```bash
+> cd /opt/eeg-platform && git pull origin main
+> docker compose exec -T timescaledb psql -U eeg -d eeg_platform < database/migrate_20261219.sql   # erlaubt 'sand', idempotent
+> docker compose up -d --build webapp
+> ```
+> Danach als Platform-Admin unter Einstellungen → Design „Sand“ wählen. Ohne die Migration lehnt die Datenbank den Wert ab
+> (Fehlermeldung beim Übernehmen), alle anderen Designs laufen unverändert. Rückfall: im selben Reiter ein anderes Design wählen.

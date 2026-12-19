@@ -87,7 +87,7 @@
       </div>
       <input type="file" id="xlsx-input" name="xlsx" accept=".xlsx" style="display:none"
              data-file-label="file-label">
-      <p id="file-label" style="margin-top:.75rem;font-size:.875rem;color:#16a34a;font-weight:500"></p>
+      <p id="file-label" style="margin-top:.75rem;font-size:.875rem;color:var(--ok);font-weight:500"></p>
     </div>
     <div style="text-align:center">
       <button type="submit" class="btn btn-primary btn-lg">Import starten</button>

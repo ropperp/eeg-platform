@@ -8,6 +8,11 @@ Einträge aus Cowork/Claude Chat liegen zusätzlich im Obsidian-Vault unter
 
 ---
 
+## 2026-12-19 16:30 — Claude Code — Claude Opus 5.5 (claude-opus-5-5)
+**Auftrag:** Nach einer Redesign-Anleitung ein modernes, nicht nach KI aussehendes Design „Sand + Logo-Grün“ als zusätzliches Plattform-Design umsetzen, Design-Regeln festhalten und mit Sub-Agenten (Design- und Code-Prüfer) prüfen lassen.
+**Verbesserter Prompt:** „Leg auf `feature/redesign` ein fünftes Design ‚Sand‘ an (Sand #E9E1D5, Logo-Grün nur als Fläche, Blau = Netz-Bezug, Orange = Sonne/Einspeisung), alle Farben als Variablen inkl. Energiefluss und Live-Diagramm, Regeln in `docs/DESIGN.md`; prüfe mit Playwright alle Designs (1440/390, hell/dunkel) und lass `design-reviewer` und `code-reviewer` gegenprüfen; PR, nicht mergen.“
+**Ergebnis:** `sand.css`, Migration `migrate_20261219.sql`, Variablen `--flow-*`, `--ok`, `--bad` statt fester Farben in Views (andere Designs unverändert), `docs/DESIGN.md`. Unit 416/416, E2E 83/83. Offene Punkte (in allen Designs schon vorher): Passkey-Knopf ohne Variante, Logo dunkel mit weißem Grund, abgeschnittene Seitenleisten-Texte, Kartentexte unter 16 px.
+
 ## 2026-11-21 18:40 — Claude Code — Claude Sonnet 5.5 (claude-sonnet-5-5)
 **Auftrag:** Das vom Server geholte Dateiinventar (Metadaten und Vorlagen-Archiv) mit dem Repo vergleichen, aktuellste Fassungen bestimmen und dokumentieren.
 **Verbesserter Prompt:** „Vergleiche `manifest.tsv`, `git.txt` und `latex-templates.tar.gz` aus `~/Downloads/eeg-inventar-<Datum>` mit dem Repo: Welche Dateien im Volume sind älter oder neuer als die Image-Fassung, welche enthalten veraltete Aussagen (Netzgebühr-Prozent, ElWOG), welche Duplikate gibt es? Ergebnis ins Betriebshandbuch.“

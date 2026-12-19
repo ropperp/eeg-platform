@@ -19,6 +19,13 @@ getesteter Stand deployen oder dorthin zurückrollen (siehe „Bestimmte Version
 ## [Unreleased]
 Änderungen, die noch keinem Versions-Tag zugeordnet sind, sammeln sich hier.
 
+### Fünftes Design „Sand“ (19.12.2026)
+- Neues auswählbares Design „Sand“ (Platform-Admin → Einstellungen → Design): Sandton, Logo-Grün `#19c37d` für Aktionen,
+  Blau für das Netz, Orange für die Sonne; flach, ohne Verläufe, Zahlen in Festbreitenschrift. `assets/css/sand.css`.
+- Energiefluss-Farben kommen aus CSS-Variablen (`--flow-*`), damit jedes Design sie setzen kann; bestehende Designs
+  unverändert. Zwei feste Farben auf der Startseite (Pilotprojekt) ebenfalls auf Variablen umgestellt.
+- Design-Regeln in `docs/DESIGN.md`. **Migration nötig:** `database/migrate_20261219.sql` (siehe Betriebshandbuch).
+
 ### Online-Beitrittserklärung wieder einseitig (15.12.2026)
 - Durch den längeren Kurztext der AGB-Zustimmung in v3 rutschte nur die grüne Fußzeile der Online-Beitrittserklärung
   (PDF) auf eine zweite Seite. Zustimmungen jetzt in 7,6 pt mit engeren Abständen, SEPA-Kasten und Abschnittsabstände

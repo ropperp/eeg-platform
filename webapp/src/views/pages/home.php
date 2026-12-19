@@ -141,11 +141,11 @@ echo '@media (min-width: 961px) { ', $heroCss('.hero', $heroLight, 1920), ' ', $
     <div id="pilot-live-stats" style="max-width:640px;margin:0 auto 2rem;display:none">
       <div class="grid-3">
         <div>
-          <div class="stat-value" data-live-value="bezug_w" style="font-size:1.5rem;color:#dc2626">–</div>
+          <div class="stat-value" data-live-value="bezug_w" style="font-size:1.5rem;color:var(--flow-grid-in)">–</div>
           <div style="font-size:.78rem;color:var(--gray-600)">W Bezug gerade</div>
         </div>
         <div>
-          <div class="stat-value" data-live-value="einspeisung_w" style="font-size:1.5rem;color:#16a34a">–</div>
+          <div class="stat-value" data-live-value="einspeisung_w" style="font-size:1.5rem;color:var(--flow-grid-out)">–</div>
           <div style="font-size:.78rem;color:var(--gray-600)">W Einspeisung gerade</div>
         </div>
         <div>

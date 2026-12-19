@@ -150,7 +150,7 @@ ob_start(); ?>
 <?php endif; ?>
 
 <?php if (!empty($successTempPw)): ?>
-  <div class="card" style="margin-bottom:1.5rem;border:2px solid #16a34a">
+  <div class="card" style="margin-bottom:1.5rem;border:2px solid var(--ok)">
     <h3 style="color:#15803d;margin-bottom:.75rem"><?= icon('check-circle') ?> Freigegeben — Login-Daten</h3>
     <?php if (!empty($successInviteError)): ?>
       <p style="margin-bottom:.5rem;color:#b91c1c;font-size:.85rem">Einladungs-E-Mail konnte nicht verschickt werden: <code style="font-size:.78rem"><?= htmlspecialchars($successInviteError) ?></code></p>
@@ -302,7 +302,7 @@ document.querySelectorAll('.quickinfo [data-copy]').forEach(function (btn) {
             <td class="rt-title"><code style="font-size:.75rem;overflow-wrap:anywhere"><?= htmlspecialchars($mp['zaehlpunkt_nr']) ?></code></td>
             <td data-label="Zählernummer">
               <?php if ($mp['meter_code']): ?>
-                <code style="font-size:.75rem;color:#16a34a"><?= htmlspecialchars($mp['meter_code']) ?></code>
+                <code style="font-size:.75rem;color:var(--ok)"><?= htmlspecialchars($mp['meter_code']) ?></code>
               <?php else: ?>
                 <span style="color:var(--gray-600);font-size:.8rem">—</span>
               <?php endif; ?>

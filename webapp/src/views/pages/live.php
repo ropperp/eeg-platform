@@ -113,7 +113,7 @@ ob_start();
     <p style="margin-top:1rem">Daten werden geladen …</p>
   </div>
 
-  <div id="live-error" style="display:none;text-align:center;padding:4rem;color:#dc2626">
+  <div id="live-error" style="display:none;text-align:center;padding:4rem;color:var(--bad)">
     <div style="font-size:3rem;margin-bottom:1rem"><?= icon('warning-circle') ?></div>
     <p id="live-error-text"></p>
   </div>
@@ -287,13 +287,17 @@ function drawChart(series) {
     return;
   }
 
+  // Farben aus den Design-Variablen (app.css, je Design überschreibbar). shortcut: '1a' (10 % Deckkraft) setzt 6-stellige Hex-Werte voraus, bei rgb()-Werten color-mix() nehmen
+  var css = getComputedStyle(document.documentElement);
+  var cBezug = css.getPropertyValue('--flow-grid-in').trim() || '#dc2626';
+  var cEinsp = css.getPropertyValue('--flow-grid-out').trim() || '#16a34a';
   chart = new Chart(document.getElementById('timeseries-chart'), {
     type: 'line',
     data: {
       labels,
       datasets: [
-        { label: 'Bezug (W)', data: bezug, borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,.1)', fill: true, tension: .3, pointRadius: 0 },
-        { label: 'Einspeisung (W)', data: einsp, borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,.1)', fill: true, tension: .3, pointRadius: 0 },
+        { label: 'Bezug (W)', data: bezug, borderColor: cBezug, backgroundColor: cBezug + '1a', fill: true, tension: .3, pointRadius: 0 },
+        { label: 'Einspeisung (W)', data: einsp, borderColor: cEinsp, backgroundColor: cEinsp + '1a', fill: true, tension: .3, pointRadius: 0 },
       ]
     },
     options: {
