@@ -72,7 +72,7 @@ ob_start();
       <?php endif; ?>
       <div>
         <div style="font-size:.78rem;color:var(--gray-600)">Davon energiegemeinschaftlich genutzt</div>
-        <div style="font-size:1.4rem;font-weight:700;color:#b45309"><?= number_format($data['total_gemeinschaft_kwh'], 2, ',', '.') ?> kWh</div>
+        <div style="font-size:1.4rem;font-weight:700;color:var(--chart-sun-text)"><?= number_format($data['total_gemeinschaft_kwh'], 2, ',', '.') ?> kWh</div>
       </div>
       <?php if ($hasGesamt && $data['total_erzeugung_gesamt_kwh'] > 0): ?>
         <div>
@@ -87,18 +87,18 @@ ob_start();
     <svg viewBox="0 0 <?= $W ?> <?= $H ?>" style="width:100%;height:auto" role="img" aria-label="Viertelstündliche Einspeisung<?= $hasGesamt ? ' und gemeinschaftliche Nutzung' : '' ?>">
       <?php require __DIR__ . '/../partials/interval_chart_grid.php'; ?>
       <?php if ($hasGesamt): ?>
-        <polygon points="<?= $gesamtArea ?>" fill="#cbd5e1" />
+        <polygon points="<?= $gesamtArea ?>" style="fill:var(--chart-total-fill)" />
       <?php endif; ?>
-      <polygon points="<?= $gemArea ?>" fill="#fde68a" />
+      <polygon points="<?= $gemArea ?>" style="fill:var(--chart-sun-fill)" />
       <?php if ($hasGesamt): ?>
-        <polyline points="<?= implode(' ', $gesamtPoints) ?>" fill="none" stroke="#475569" stroke-width="1.5" />
+        <polyline points="<?= implode(' ', $gesamtPoints) ?>" fill="none" style="stroke:var(--chart-total-line)" stroke-width="1.5" />
       <?php endif; ?>
-      <polyline points="<?= implode(' ', $gemPoints) ?>" fill="none" stroke="#b45309" stroke-width="1.5" />
+      <polyline points="<?= implode(' ', $gemPoints) ?>" fill="none" style="stroke:var(--chart-sun-line)" stroke-width="1.5" />
     </svg>
     <div style="display:flex;gap:1.5rem;margin-top:.75rem;font-size:.8rem;color:var(--gray-600)">
-      <span><span style="display:inline-block;width:.8rem;height:.8rem;background:#fde68a;border:1px solid #b45309;margin-right:.35rem;vertical-align:middle"></span>energiegemeinschaftlich genutzt</span>
+      <span><span style="display:inline-block;width:.8rem;height:.8rem;background:var(--chart-sun-fill);border:1px solid var(--chart-sun-line);margin-right:.35rem;vertical-align:middle"></span>energiegemeinschaftlich genutzt</span>
       <?php if ($hasGesamt): ?>
-        <span><span style="display:inline-block;width:.8rem;height:.8rem;background:#cbd5e1;border:1px solid #475569;margin-right:.35rem;vertical-align:middle"></span>zusätzlich erzeugt (Rest)</span>
+        <span><span style="display:inline-block;width:.8rem;height:.8rem;background:var(--chart-total-fill);border:1px solid var(--chart-total-line);margin-right:.35rem;vertical-align:middle"></span>zusätzlich erzeugt (Rest)</span>
       <?php endif; ?>
     </div>
   <?php endif; ?>

@@ -40,13 +40,52 @@ jedem Design geprüft (1440 px und 390 px, hell und dunkel).
 | Text | `#1f1d1a` | `#e9e1d5` | kein reines Schwarz |
 | Marke | `#19c37d` (Logo) | gleich | Hauptknöpfe, aktive Navigation, EEG-Knoten – nur als Fläche mit dunkler Schrift |
 | Text-Grün | `#0b6e45` | `#19c37d` | grüne Schrift/Icons |
-| Netz | `#2346ff` | `#7d8cff` | Netz im Energiefluss, Links, Fokusring |
+| Netz | `#2346ff` | `#7d8cff` | Netz in Energiefluss und Diagrammen, Fokusring (Links sind Text-Grün, unterstrichen) |
 | Sonne | `#ff6a13` | gleich | PV/Einspeisung – nur Fläche/Linie, Text-Variante `#9a3a08` / `#ff8a4c` |
 
 - Grün, Orange und Blau zusammen höchstens ca. 10–15 % der Fläche.
 - Gleiche Bedeutung überall: Grün = Gemeinschaft/EEG, Orange = Sonne/Einspeisung, Blau = Netz-Bezug
   (Energiefluss: Netz-Leitung blau bei Bezug, orange bei Einspeisung).
 - Kontraste stehen im Kopf von `sand.css`.
+
+### Zwei Bereiche, eine Marke
+
+| Bereich | Layout | Seite | Datenkarten | Text |
+|---|---|---|---|---|
+| Öffentliche Webseite (Startseite, Infos, Anmeldung) | `layouts/base.php` | Sand `#e9e1d5` | `#f4efe7` | `#1f1d1a` |
+| Backoffice (Mitgliederbereich, Verwaltung) | `layouts/portal.php` (`<html data-area="portal">`) | `#f8f6f2` | `#ffffff` | `#1f1d1a` |
+| Dunkel: Webseite / Backoffice | | `#1c1a17` / `#161513` | `#26231f` / `#221f1c` | `#e9e1d5` |
+
+- Beides nur über die Variablen in `sand.css` (`[data-area="portal"]` setzt `--gray-50`, `--white`, `--gray-100/200` um),
+  keine festen Farben in Views.
+- Logo-Grün für Knöpfe und Navigation, in **allen** Diagrammen: Blau = Netz, Orange = Sonne, Logo-Grün = Gemeinschaft.
+  Variablen: `--flow-*` (Energiefluss, Live-Diagramm), `--chart-*` (Flächendiagramme Verbrauch/Einspeisung), `--ok`/`--bad`.
+
+### Logo
+
+- Nur Logo-Dateien mit **transparentem** Grund. Standard: `assets/images/logo.png` (dunkle Schrift, für helle Flächen) und
+  `assets/images/logo-dark.png` (helle Schrift), das Dockerfile legt sie als `logo-light.png`/`logo-dark.png` ab; per CSS
+  (`.logo-img-light`/`.logo-img-dark`) wird je nach Hell/Dunkel umgeschaltet. Ein Upload unter `/admin/templates` gewinnt –
+  dort ebenfalls nur transparente PNGs hochladen.
+- Kein `mix-blend-mode` als Ersatz für Transparenz.
+- Die SVG-Fassungen aus dem Logo-Paket setzen den Schriftzug als `<text>` ohne eingebettete Schrift (sähe je nach Gerät
+  anders aus), deshalb PNG.
+
+### Startseite: Bilder
+
+- Hero (nur Sand, wenn ein Hero-Banner hochgeladen und eingeschaltet ist): das bestehende Banner als `<picture>` mit
+  WebP-`srcset` (960/1920 px, gleiche Angaben wie der Preload), `fetchpriority="high"`; Ausschnitt per `object-fit`:
+  Handy 4:5, Desktop 16:9. Überschrift links oben auf dem Himmel, nur dezenter Verlauf dort. Darüber eine dünne
+  Energiefluss-Linie (SVG, Logo-Grün, 16 s pro Durchlauf), bei `prefers-reduced-motion` ohne Bewegung.
+  Andere Designs: Banner wie bisher als Hintergrund.
+- Weitere Bilder: `loading="lazy"`, `width`/`height` gesetzt, deutscher Alt-Text, WebP unter `public/images/`
+  (feste Dateinamen, Austausch ohne Code-Änderung):
+
+| Datei | Größe | Abschnitt |
+|---|---|---|
+| `public/images/so-funktionierts-nachbarhaeuser.webp` | 1600 × 1000 | „So funktioniert's“ (Nachbarhäuser) |
+| `public/images/gemeinschaft-nachbarn-garten.webp` | 1600 × 1000 | „Gemeinschaft“ (Nachbarn im Garten) |
+| `public/images/technik-zaehlerkasten-ausleseeinheit.webp` | 1600 × 1000 | „Echtzeit-Energie“ (Zählerkasten mit Ausleseeinheit) |
 
 ## Code
 

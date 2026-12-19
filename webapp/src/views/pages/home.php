@@ -38,7 +38,12 @@ $extraHead = ($extraHead ?? '') . "\n" . jsonLdScript(marketingOrgJsonLd(AppConf
 ob_start();
 ?>
 
-<?php if ($customHeroBanner): ?>
+<?php
+// Sand (19.12.2026): das hochgeladene Hero-Banner als <picture> (Handy 4:5, Desktop 16:9 per object-fit),
+// Überschrift links oben auf dem Himmel, darüber eine dünne Energiefluss-Linie. Andere Designs: wie bisher.
+$heroPicture = $customHeroBanner && platformDesign() === 'sand';
+?>
+<?php if ($customHeroBanner && !$heroPicture): ?>
 <style>
 <?php
 $heroLight = 'linear-gradient(180deg, rgba(4,16,12,.62) 0%, rgba(4,16,12,.32) 45%, rgba(4,16,12,.72) 100%)';
@@ -50,7 +55,18 @@ echo '@media (min-width: 961px) { ', $heroCss('.hero', $heroLight, 1920), ' ', $
 <?php endif; ?>
 
 <!-- Hero -->
-<section class="hero">
+<section class="hero<?= $heroPicture ? ' hero-photo' : '' ?>">
+  <?php if ($heroPicture): ?>
+  <picture class="hero-media">
+    <?php // gleiche srcset/sizes wie der Preload oben, sonst lädt das Handy das Bild doppelt; den 4:5-/16:9-Ausschnitt macht object-fit ?>
+    <source type="image/webp" sizes="100vw" srcset="<?= htmlspecialchars($heroUrl(960, 'webp') . ' 960w, ' . $heroUrl(1920, 'webp') . ' 1920w') ?>">
+    <img sizes="100vw" srcset="<?= htmlspecialchars($heroUrl(960, 'jpg') . ' 960w, ' . $heroUrl(1920, 'jpg') . ' 1920w') ?>" src="<?= htmlspecialchars($heroUrl(1920, 'jpg')) ?>" alt="Hausdächer mit Photovoltaik-Anlagen unter freiem Himmel" width="1920" height="1080" fetchpriority="high" loading="eager" decoding="async">
+  </picture>
+  <svg class="hero-flow" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path class="hero-flow-base" d="M-20 700 C 260 640, 420 760, 700 690 S 1150 560, 1620 620" />
+    <path class="hero-flow-pulse" d="M-20 700 C 260 640, 420 760, 700 690 S 1150 560, 1620 620" pathLength="1600" />
+  </svg>
+  <?php endif; ?>
   <div class="container">
     <h1>Erneuerbare Energie gemeinsam nutzen</h1>
     <p>Die Plattform für Erneuerbare-Energie-Gemeinschaften in Österreich – aus Kärnten.<br>
@@ -121,6 +137,21 @@ echo '@media (min-width: 961px) { ', $heroCss('.hero', $heroLight, 1920), ' ', $
 </section>
 
 <!-- Pilot EEG -->
+<!-- So funktioniert's (Bild: public/images/so-funktionierts-nachbarhaeuser.webp, 1600 × 1000) -->
+<section class="home-how" style="padding:4rem 0;border-top:1px solid var(--gray-200)">
+  <div class="container reveal grid-2" style="max-width:1000px;align-items:center">
+    <figure class="home-figure"><img src="<?= htmlspecialchars(assetUrl('/images/so-funktionierts-nachbarhaeuser.webp')) ?>" alt="Nachbarhäuser mit Photovoltaik-Anlagen auf den Dächern" width="1600" height="1000" loading="lazy" decoding="async"></figure>
+    <div>
+      <h2 style="font-size:1.5rem;margin-bottom:1rem">So funktioniert&#8217;s</h2>
+      <ol style="color:var(--gray-600);margin:0 0 0 1.25rem">
+        <li style="margin-bottom:.5rem">Mitglieder mit Photovoltaik speisen ihren Überschuss ins öffentliche Netz ein.</li>
+        <li style="margin-bottom:.5rem">Andere Mitglieder in der Nähe verbrauchen genau diesen Strom – zum Preis der Gemeinschaft.</li>
+        <li>Der Netzbetreiber misst über die Smart Meter und schickt die Daten (EDA) an die Gemeinschaft, Strom für alle rechnet daraus ab.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
 <section style="background:var(--white);padding:4rem 0;border-top:1px solid var(--gray-200)">
   <div class="container reveal" style="text-align:center">
     <h2 style="font-size:1.5rem;margin-bottom:1rem">Unser Pilotprojekt in Feldkirchen (Kärnten)</h2>
@@ -167,6 +198,7 @@ echo '@media (min-width: 961px) { ', $heroCss('.hero', $heroLight, 1920), ' ', $
       <div class="feature-icon" style="margin:0 auto"><?= icon('broadcast') ?></div>
       <h2 style="font-size:1.5rem;margin-top:1rem">Echtzeit-Energie: sehen, wann Strom gebraucht wird</h2>
     </div>
+    <figure class="home-figure"><img src="<?= htmlspecialchars(assetUrl('/images/technik-zaehlerkasten-ausleseeinheit.webp')) ?>" alt="Zählerkasten mit Smart Meter und angeschlossener Ausleseeinheit" width="1600" height="1000" loading="lazy" decoding="async"></figure>
     <p style="color:var(--gray-600);margin-bottom:1rem">
       Die offiziellen EDA-Daten kommen erst am nächsten Tag. Unsere eigene <strong>Ausleseeinheit</strong> –
       entwickelt als Diplomarbeitsprojekt an der HTL1 Lastenstraße in Klagenfurt – liest über die
@@ -192,6 +224,7 @@ echo '@media (min-width: 961px) { ', $heroCss('.hero', $heroLight, 1920), ' ', $
 <!-- Umstieg und Mitgestalten -->
 <section style="padding:4rem 0;border-top:1px solid var(--gray-200)">
   <div class="container reveal" style="max-width:860px">
+    <figure class="home-figure"><img src="<?= htmlspecialchars(assetUrl('/images/gemeinschaft-nachbarn-garten.webp')) ?>" alt="Nachbarinnen und Nachbarn sitzen gemeinsam im Garten" width="1600" height="1000" loading="lazy" decoding="async"></figure>
     <div class="grid-2">
       <div>
         <h2 style="font-size:1.35rem;margin-bottom:.75rem">Umstieg ohne Abtippen</h2>

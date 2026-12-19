@@ -22,6 +22,9 @@
   /* Bedeutungsfarben für Text/Rahmen in Views (statt fester Inline-Werte): gut/Gutschrift, Fehler/Bezug */
   --ok: #16a34a;
   --bad: #dc2626;
+  /* Flächendiagramme Mitgliederbereich (my_verbrauch/my_einspeisung) */
+  --chart-use-fill:#86efac; --chart-use-line:#16a34a; --chart-grid-fill:#cbd5e1; --chart-grid-line:#475569;
+  --chart-total-fill:#cbd5e1; --chart-total-line:#475569; --chart-sun-fill:#fde68a; --chart-sun-line:#b45309; --chart-sun-text:#b45309;
 }
 
 /* ─── Dark Mode ──────────────────────────────────── */
@@ -1256,3 +1259,7 @@ html[data-hero="aus"] .hero .btn-white { background: var(--green-dark); color: #
 html[data-hero="aus"] .hero .btn-outline { background: transparent; color: var(--gray-800); border: 1px solid var(--gray-700); }
 html[data-hero="aus"] .hero .btn-outline:hover { background: var(--gray-100); }
 
+/* ─── Bilder auf der Startseite (Platzhalter unter public/images/, 19.12.2026) ─────────────── */
+.home-figure { margin: 0 auto 1.5rem; max-width: 720px; }  /* eine Bildbreite für alle Abschnitte */
+.home-figure img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius); background: var(--gray-100); }
+.home-how .home-figure { margin: 0; }

@@ -68,7 +68,6 @@
   background: var(--gray-50); box-shadow: none; border-bottom: 1px solid var(--gray-200);
 }
 /* Die Logo-PNG hat weißen Grund -> auf dem Papierton nicht als Kasten sichtbar */
-[data-design="schlicht"] .navbar .logo-img-light { mix-blend-mode: multiply; }
 [data-design="schlicht"] .navbar nav a:not(.btn):hover { color: var(--green-dark); text-decoration: underline; }
 [data-design="schlicht"] #sidebar-toggle:hover { background: var(--gray-100) !important; }
 [data-design="schlicht"] .theme-toggle-btn { border-radius: 3px; }

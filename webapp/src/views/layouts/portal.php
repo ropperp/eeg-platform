@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <?php $portalDesign = platformDesign(); // 'klassisch' | 'glas' | 'schlicht' | 'modern' | 'sand', Platform-Admin -> Einstellungen -> Design ?>
-<html lang="de" data-design="<?= $portalDesign ?>">
+<html lang="de" data-design="<?= $portalDesign ?>" data-area="portal">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
