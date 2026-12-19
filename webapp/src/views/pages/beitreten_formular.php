@@ -479,9 +479,9 @@ function toggleTitelOther(which) {
     if (raw === '') { feedback.textContent = ''; return; }
     const grouped = formatIbanGroups(raw);
     if (ibanChecksumValid(raw)) {
-      feedback.innerHTML = '<span style="color:#16a34a;display:inline-flex;align-items:center;gap:.3rem"><svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons/phosphor-sprite.svg#ph-check-circle"></use></svg> ' + grouped + ' — IBAN gültig</span>';
+      feedback.innerHTML = '<span style="color:var(--ok);display:inline-flex;align-items:center;gap:.3rem"><svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons/phosphor-sprite.svg#ph-check-circle"></use></svg> ' + grouped + ' — IBAN gültig</span>';
     } else {
-      feedback.innerHTML = '<span style="color:#dc2626;display:inline-flex;align-items:center;gap:.3rem"><svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons/phosphor-sprite.svg#ph-x-circle"></use></svg> ' + grouped + ' — IBAN ungültig (Prüfsumme stimmt nicht)</span>';
+      feedback.innerHTML = '<span style="color:var(--bad);display:inline-flex;align-items:center;gap:.3rem"><svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons/phosphor-sprite.svg#ph-x-circle"></use></svg> ' + grouped + ' — IBAN ungültig (Prüfsumme stimmt nicht)</span>';
     }
   }
   document.getElementById('member_iban').addEventListener('input', updateIbanFeedback);
@@ -497,14 +497,14 @@ function toggleTitelOther(which) {
     const raw = input.value;
     if (raw.trim() === '') { feedback.textContent = ''; return; }
     if (/\s/.test(raw)) {
-      feedback.innerHTML = '<span style="color:#dc2626;display:inline-flex;align-items:center;gap:.3rem"><svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons/phosphor-sprite.svg#ph-x-circle"></use></svg> Bitte alle Leerzeichen aus der Zählpunktnummer entfernen.</span>';
+      feedback.innerHTML = '<span style="color:var(--bad);display:inline-flex;align-items:center;gap:.3rem"><svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons/phosphor-sprite.svg#ph-x-circle"></use></svg> Bitte alle Leerzeichen aus der Zählpunktnummer entfernen.</span>';
       return;
     }
     const clean = raw.toUpperCase();
     if (/^AT[A-Z0-9]{31}$/.test(clean)) {
-      feedback.innerHTML = '<span style="color:#16a34a;display:inline-flex;align-items:center;gap:.3rem"><svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons/phosphor-sprite.svg#ph-check-circle"></use></svg> 33 Zeichen — gültig</span>';
+      feedback.innerHTML = '<span style="color:var(--ok);display:inline-flex;align-items:center;gap:.3rem"><svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons/phosphor-sprite.svg#ph-check-circle"></use></svg> 33 Zeichen — gültig</span>';
     } else {
-      feedback.innerHTML = '<span style="color:#dc2626;display:inline-flex;align-items:center;gap:.3rem"><svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons/phosphor-sprite.svg#ph-x-circle"></use></svg> ' + clean.length + ' von 33 Zeichen</span>';
+      feedback.innerHTML = '<span style="color:var(--bad);display:inline-flex;align-items:center;gap:.3rem"><svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons/phosphor-sprite.svg#ph-x-circle"></use></svg> ' + clean.length + ' von 33 Zeichen</span>';
     }
   }
   document.querySelectorAll('.zaehlpunkt-input').forEach(function(input) {

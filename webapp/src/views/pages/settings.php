@@ -344,7 +344,7 @@ require __DIR__ . '/../partials/tabs_nav.php';
   </div>
 
   <?php if (!empty($newLiveApiKey)): ?>
-  <div style="margin-bottom:1.5rem;border:2px solid #16a34a;border-radius:8px;padding:1rem">
+  <div style="margin-bottom:1.5rem;border:2px solid var(--ok);border-radius:8px;padding:1rem">
     <h4 style="color:#15803d;margin-bottom:.5rem"><?= icon('check-circle') ?> API-Key erstellt</h4>
     <p style="margin-bottom:.5rem;font-size:.85rem">
       Bitte jetzt kopieren -- aus Sicherheitsgründen wird dieser Key nur dieses eine Mal angezeigt:

@@ -14,6 +14,17 @@
   --on-color: #fff;
   --radius: 8px;
   --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  /* Energiefluss (energy-flow.js liest sie aus): Sonne, Verbrauch, Netz-Bezug, Netz-Einspeisung */
+  --flow-sun: #eab308;
+  --flow-use: #3b82f6;
+  --flow-grid-in: #dc2626;
+  --flow-grid-out: #16a34a;
+  /* Bedeutungsfarben für Text/Rahmen in Views (statt fester Inline-Werte): gut/Gutschrift, Fehler/Bezug */
+  --ok: #16a34a;
+  --bad: #dc2626;
+  /* Flächendiagramme Mitgliederbereich (my_verbrauch/my_einspeisung) */
+  --chart-use-fill:#86efac; --chart-use-line:#16a34a; --chart-grid-fill:#cbd5e1; --chart-grid-line:#475569;
+  --chart-total-fill:#cbd5e1; --chart-total-line:#475569; --chart-sun-fill:#fde68a; --chart-sun-line:#b45309; --chart-sun-text:#b45309;
 }
 
 /* ─── Dark Mode ──────────────────────────────────── */
@@ -708,11 +719,11 @@ footer {
   transition: border-color .3s ease, color .3s ease;
 }
 .eflow-circle .icon { width:28px; height:28px; }
-.eflow-circle-pv { border-color:#eab308; color:#eab308; }
-.eflow-circle-verbrauch { border-color:#3b82f6; color:#3b82f6; }
+.eflow-circle-pv { border-color:var(--flow-sun); color:var(--flow-sun); }
+.eflow-circle-verbrauch { border-color:var(--flow-use); color:var(--flow-use); }
 .eflow-circle-netz { border-color:var(--gray-200); color:var(--gray-600); }
-.eflow-circle-netz.eflow-in  { border-color:#dc2626; color:#dc2626; }
-.eflow-circle-netz.eflow-out { border-color:#16a34a; color:#16a34a; }
+.eflow-circle-netz.eflow-in  { border-color:var(--flow-grid-in); color:var(--flow-grid-in); }
+.eflow-circle-netz.eflow-out { border-color:var(--flow-grid-out); color:var(--flow-grid-out); }
 /* Text um die MITTE des Kreises zentriert (Ankerpunkt left:50% + translateX(-50%)), nicht in
    einem 100px-Kasten ab der linken Kreiskante -- sonst rutscht ein breiterer Text wie „aktuell
    keine Einspeisung“ nach rechts (Patrick, 15.11.2026). */
@@ -940,6 +951,14 @@ footer {
 .design-preview-modern .dp-main { background: transparent; }
 .design-preview-modern .dp-card, .design-preview-modern .dp-wide { background: #fff; border: 1px solid #dde3e0; border-radius: 6px; }
 .design-preview-modern .dp-card:first-child { background: #0a7a4f; border-color: #0a7a4f; }
+
+.design-preview-sand { background: #e9e1d5; border: 1px solid #d3c9b9; }
+.design-preview-sand .dp-side { background: #f4efe7; border: 1px solid #d3c9b9; border-radius: 6px; box-shadow: inset 3px 0 0 #19c37d; }
+.design-preview-sand .dp-main { background: transparent; }
+.design-preview-sand .dp-card, .design-preview-sand .dp-wide { background: #f4efe7; border: 1px solid #d3c9b9; border-radius: 4px; }
+.design-preview-sand .dp-card:first-child { background: #19c37d; border-color: #19c37d; }
+.design-preview-sand .dp-card:nth-child(2) { box-shadow: inset 0 -4px 0 #ff6a13; }
+.design-preview-sand .dp-card:nth-child(3) { box-shadow: inset 0 -4px 0 #2346ff; }
 
 /* ─── Handy: Tabellen als Karten (Mitgliederliste, Zählpunkte im Mitgliedsdetail) ───────────
    Patrick, 13.11.2026: am Handy war die Mitgliederverwaltung kaum bedienbar (Tabelle mit
@@ -1240,3 +1259,7 @@ html[data-hero="aus"] .hero .btn-white { background: var(--green-dark); color: #
 html[data-hero="aus"] .hero .btn-outline { background: transparent; color: var(--gray-800); border: 1px solid var(--gray-700); }
 html[data-hero="aus"] .hero .btn-outline:hover { background: var(--gray-100); }
 
+/* ─── Bilder auf der Startseite (Platzhalter unter public/images/, 19.12.2026) ─────────────── */
+.home-figure { margin: 0 auto 1.5rem; max-width: 720px; }  /* eine Bildbreite für alle Abschnitte */
+.home-figure img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius); background: var(--gray-100); }
+.home-how .home-figure { margin: 0; }

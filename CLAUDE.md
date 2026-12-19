@@ -13,6 +13,7 @@ bleibt bewusst kompakt (Richtwert: unter 300 Zeilen). **Nichts Historisches hier
 | DB-/Daten-„weg“, Pfade und Mounts | `docs/INFRASTRUKTUR_PFADE.md` |
 | nginx-Proxy, Wartungsseite, Netzwerk-Diagramm | `docs/NGINX_PROXY.md` |
 | Messe-/Präsentations-Demo (simulierte Werte) | `docs/MESSE_DEMO.md` |
+| Design-Regeln, Designs (Sand, Modern, …), Farbvariablen | `docs/DESIGN.md` |
 | App-API, Datenbank, Backup, DSGVO, Docker-Install | `docs/APP_API.md`, `DATENBANK.md`, `BACKUP.md`, `DSGVO.md`, `DOCKER_INSTALL.md` |
 | Manuelle Installation | `SETUP.md` |
 
@@ -235,6 +236,12 @@ Details und Regeln: `docs/ARCHITEKTUR.md`, Entscheidungen: `docs/adr/`.
 Öffentliche Info-Seiten (`/funktionen…`, `/faq`, `/energiegemeinschaft-feldkirchen`): Texte nur in
 `webapp/src/content/marketing_pages.php`, eine Vorlage `views/pages/marketing_page.php`. FAQPage-Daten
 nur auf `/faq`; `public/sitemap.xml` und `public/llms.txt` bei neuen Seiten mitziehen.
+
+## Design-Regeln
+
+Fünf auswählbare Designs (`PLATFORM_DESIGNS`), Farben nur über Variablen, nichts nach „KI-Look“; jede
+Oberflächen-Änderung in allen Designs prüfen (1440/390 px, hell/dunkel). Regeln und Checkliste für ein
+neues Design: `docs/DESIGN.md`.
 
 ## Frontend-Regeln (Content-Security-Policy)
 

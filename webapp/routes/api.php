@@ -2414,7 +2414,7 @@ $router->post('/api/v1/admin/settings/design', function () {
     $body = jsonBody();
     if (!savePlatformDesign((string)($body['portal_design'] ?? ''), ' über die App')) {
         http_response_code(400);
-        echo json_encode(['error' => "portal_design muss 'klassisch', 'glas', 'schlicht' oder 'modern' sein."]);
+        echo json_encode(['error' => "portal_design muss 'klassisch', 'glas', 'schlicht', 'modern' oder 'sand' sein."]);
         return;
     }
     if (array_key_exists('hero_banner', $body)) saveHeroBanner(!empty($body['hero_banner']), ' über die App');

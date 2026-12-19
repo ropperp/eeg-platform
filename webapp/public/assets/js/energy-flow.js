@@ -83,6 +83,10 @@
     if (!svg) return noop;
 
     instanceCounter++;
+    // Farben aus den Design-Variablen (app.css :root, je Design überschreibbar); Rückfall = bisherige Werte.
+    function flowColor(name, fallback) {
+      return getComputedStyle(container).getPropertyValue(name).trim() || fallback;
+    }
     var defs = svgEl('defs');
     svg.appendChild(defs);
 
@@ -148,10 +152,18 @@
     // Default "in" stehen und lief fälschlich zeitgleich mit PV, statt wie vorgesehen erst NACH
     // der "rein"-Phase zu starten.
     var conn = {
-      pv:        makeConnector('eflow-grad-pv-' + instanceCounter, '#eab308', 'in'),
-      verbrauch: makeConnector('eflow-grad-verbrauch-' + instanceCounter, '#3b82f6', 'out'),
-      netz:      makeConnector('eflow-grad-netz-' + instanceCounter, '#16a34a', 'in'),
+      pv:        makeConnector('eflow-grad-pv-' + instanceCounter, flowColor('--flow-sun', '#eab308'), 'in'),
+      verbrauch: makeConnector('eflow-grad-verbrauch-' + instanceCounter, flowColor('--flow-use', '#3b82f6'), 'out'),
+      netz:      makeConnector('eflow-grad-netz-' + instanceCounter, flowColor('--flow-grid-out', '#16a34a'), 'in'),
     };
+
+    function paint(c, color) {
+      c.dot.setAttribute('fill', color);
+      c.dot.style.color = color;
+      c.trail.style.color = color;
+      c.stop1.setAttribute('stop-color', color);
+      c.stop2.setAttribute('stop-color', color);
+    }
 
     function setConnectorPath(c, p1, p2) {
       c.p1 = p1; c.p2 = p2;
@@ -192,12 +204,10 @@
       conn.netz.active = netzW !== 0;
       conn.netz.phase = netzW < 0 ? 'in' : 'out';
 
-      var netzColor = netzW < 0 ? '#dc2626' : '#16a34a';
-      conn.netz.dot.setAttribute('fill', netzColor);
-      conn.netz.dot.style.color = netzColor;
-      conn.netz.trail.style.color = netzColor;
-      conn.netz.stop1.setAttribute('stop-color', netzColor);
-      conn.netz.stop2.setAttribute('stop-color', netzColor);
+      // Bei jedem Refresh neu lesen: Hell/Dunkel-Umschalten ohne Neuladen ändert die Variablen.
+      paint(conn.pv, flowColor('--flow-sun', '#eab308'));
+      paint(conn.verbrauch, flowColor('--flow-use', '#3b82f6'));
+      paint(conn.netz, netzW < 0 ? flowColor('--flow-grid-in', '#dc2626') : flowColor('--flow-grid-out', '#16a34a'));
 
       recomputeGeometry(einspW, bezugW);
 

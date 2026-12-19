@@ -50,7 +50,7 @@ ob_start();
       </div>
       <div>
         <div style="font-size:.78rem;color:var(--gray-600)">Davon aus der EEG gedeckt</div>
-        <div style="font-size:1.4rem;font-weight:700;color:#16a34a"><?= number_format($data['total_gemeinschaft_kwh'], 2, ',', '.') ?> kWh</div>
+        <div style="font-size:1.4rem;font-weight:700;color:var(--ok)"><?= number_format($data['total_gemeinschaft_kwh'], 2, ',', '.') ?> kWh</div>
       </div>
       <div>
         <div style="font-size:.78rem;color:var(--gray-600)">Anteil Eigendeckung</div>
@@ -62,14 +62,14 @@ ob_start();
 
     <svg viewBox="0 0 <?= $W ?> <?= $H ?>" style="width:100%;height:auto" role="img" aria-label="Viertelstündlicher Verbrauch und Eigendeckung">
       <?php require __DIR__ . '/../partials/interval_chart_grid.php'; ?>
-      <polygon points="<?= $totalArea ?>" fill="#cbd5e1" />
-      <polygon points="<?= $gemArea ?>" fill="#86efac" />
-      <polyline points="<?= implode(' ', $totalPoints) ?>" fill="none" stroke="#475569" stroke-width="1.5" />
-      <polyline points="<?= implode(' ', $gemPoints) ?>" fill="none" stroke="#16a34a" stroke-width="1.5" />
+      <polygon points="<?= $totalArea ?>" style="fill:var(--chart-grid-fill)" />
+      <polygon points="<?= $gemArea ?>" style="fill:var(--chart-use-fill)" />
+      <polyline points="<?= implode(' ', $totalPoints) ?>" fill="none" style="stroke:var(--chart-grid-line)" stroke-width="1.5" />
+      <polyline points="<?= implode(' ', $gemPoints) ?>" fill="none" style="stroke:var(--chart-use-line)" stroke-width="1.5" />
     </svg>
     <div style="display:flex;gap:1.5rem;margin-top:.75rem;font-size:.8rem;color:var(--gray-600)">
-      <span><span style="display:inline-block;width:.8rem;height:.8rem;background:#86efac;border:1px solid #16a34a;margin-right:.35rem;vertical-align:middle"></span>aus der EEG gedeckt</span>
-      <span><span style="display:inline-block;width:.8rem;height:.8rem;background:#cbd5e1;border:1px solid #475569;margin-right:.35rem;vertical-align:middle"></span>zusätzlich aus dem Netz</span>
+      <span><span style="display:inline-block;width:.8rem;height:.8rem;background:var(--chart-use-fill);border:1px solid var(--chart-use-line);margin-right:.35rem;vertical-align:middle"></span>aus der EEG gedeckt</span>
+      <span><span style="display:inline-block;width:.8rem;height:.8rem;background:var(--chart-grid-fill);border:1px solid var(--chart-grid-line);margin-right:.35rem;vertical-align:middle"></span>zusätzlich aus dem Netz</span>
     </div>
   <?php endif; ?>
 </div>

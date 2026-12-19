@@ -1,0 +1,264 @@
+/* ─── Design „Sand“ (Patrick, 19.12.2026: Sand + Logo-Grün, nicht nach KI) ──────────────────────────
+   Regeln und Farbbedeutung: docs/DESIGN.md. Kurz: Sand dominiert, Logo-Grün (#19c37d) = Marke/Aktion/
+   Gemeinschaft, Blau = Netz-Bezug und Fokusring, Links in Text-Grün, Orange = Sonne/Einspeisung (sparsam). Grün und Orange sind auf
+   Sand als TEXT zu hell -> nur als Fläche mit dunkler Schrift; Text-Grün ist die dunkle Variante.
+   Ebene Flächen, 1-px-Linien, kein Verlauf/Glas/Leuchten, Zahlen mit gleich breiten Ziffern.
+   Wird NUR geladen, wenn das Design aktiv ist (layouts/base.php, layouts/portal.php); app.css = „Klassisch“.
+   Technik wie modern.css/schlicht.css: erst Variablen aus app.css umdefinieren, dann gezielte Bauteil-Regeln.
+   Kontraste (hell): Text #1f1d1a auf #e9e1d5 ≈ 13:1, Grau #5c554b ≈ 5,7:1, Link #2346ff ≈ 4,8:1,
+   Text-Grün #0b6e45 ≈ 4,9:1, Knopf #1f1d1a auf #19c37d ≈ 7,3:1.
+   Kontraste (dunkel): Text #e9e1d5 auf #1c1a17 ≈ 13:1, Grau #a89f92 ≈ 6,6:1, Link #7d8cff ≈ 5,8:1,
+   Knopf #1c1a17 auf #19c37d ≈ 7,6:1. */
+
+[data-design="sand"] {
+  --sa-logo: #19c37d;          /* Logo-Grün: Flächen (Knöpfe, Marke), nie als Text auf Sand */
+  --sa-logo-hover: #3fd394;
+  --sa-sun: #ff6a13;           /* Sonne/Einspeisung: nur Fläche/Linie */
+  --sa-sun-text: #9a3a08;
+  --sa-warn-bg: #efe3c4;       /* Warnung: Ocker, nicht Sonnen-Orange */
+  --sa-warn-text: #6b4e0e;
+  --sa-grid: #2346ff;          /* Netz-Bezug, Fokusring */
+  --sa-grid-soft: #dde2fb;
+  --sa-edge: #8d8577;          /* Rahmen von Eingabefeldern (≥ 3:1) */
+  --sa-ink: #1f1d1a;           /* Fußzeile */
+  --sa-on-logo: #1f1d1a;       /* Schrift auf Logo-Grün, in hell und dunkel gleich */
+  --green: #0b6e45;
+  --green-dark: #0b6e45;
+  --green-light: #d3ead9;
+  --green-50: #e9e1d5;
+  --primary: #0b6e45;
+  --blue: #2346ff;
+  --gray-50: #e9e1d5;          /* Seite (Sand) */
+  --white: #f4efe7;            /* Flächen: Karten, Tabellen, Felder */
+  --gray-100: #e2d9ca;
+  --gray-200: #d3c9b9;         /* feine Linien */
+  --gray-600: #5c554b;
+  --gray-700: #3d3831;
+  --gray-800: #1f1d1a;
+  --on-color: #1f1d1a;
+  --radius: 6px;
+  --shadow: none;
+  --flow-sun: var(--sa-sun);
+  --flow-use: var(--green-dark);
+  --flow-grid-in: var(--sa-grid);
+  --flow-grid-out: var(--sa-sun-text); /* Einspeisung = Sonne; dunkle Variante, weil auch als Zahl verwendet */
+  --ok: var(--green-dark);
+  --bad: #a3221a;
+  /* Diagramme: Netz = Blau, Sonne = Orange, Gemeinschaft = Logo-Grün (auch im Backoffice) */
+  --chart-grid-fill: #c9d0fb; --chart-grid-line: var(--sa-grid);
+  --chart-use-fill: #b4e8cf; --chart-use-line: #0b8a57;
+  --chart-sun-fill: #ffd2b5; --chart-sun-line: var(--sa-sun); --chart-sun-text: var(--sa-sun-text);
+  --chart-total-fill: var(--gray-200); --chart-total-line: var(--gray-600);
+}
+[data-design="sand"][data-theme="dark"] {
+  --sa-sun-text: #ff8a4c;
+  --sa-warn-bg: #3a2e14;
+  --sa-warn-text: #e8c777;
+  --sa-grid: #7d8cff;
+  --sa-grid-soft: #1e2340;
+  --sa-edge: #7d7468;
+  --sa-ink: #141210;
+  --green: #19c37d;
+  --green-dark: #19c37d;
+  --green-light: #173225;
+  --green-50: #1c1a17;
+  --primary: #19c37d;
+  --blue: #7d8cff;
+  --gray-50: #1c1a17;
+  --white: #26231f;
+  --gray-100: #2e2a25;
+  --gray-200: #3d3832;
+  --gray-600: #a89f92;
+  --gray-700: #cfc6b8;
+  --gray-800: #e9e1d5;
+  --bad: #ff8a80;
+  --chart-grid-fill: #26306b; --chart-use-fill: #1d4a35; --chart-use-line: var(--sa-logo); --chart-sun-fill: #5a2c12;
+}
+
+/* ─── Backoffice (Mitgliederbereich, Verwaltung): heller, weiße Datenkarten, gleiche Marke ───────
+   <html data-area="portal"> setzt layouts/portal.php. Öffentliche Seiten bleiben Sand (#e9e1d5). */
+[data-design="sand"][data-area="portal"] {
+  --gray-50: #f8f6f2;          /* Seite: nur leicht warm */
+  --green-50: #f8f6f2;
+  --white: #ffffff;            /* Datenkarten rein weiß */
+  --gray-100: #f0ece5;
+  --gray-200: #e3ddd3;
+}
+[data-design="sand"][data-area="portal"][data-theme="dark"] {
+  --gray-50: #161513;
+  --green-50: #161513;
+  --white: #221f1c;
+  --gray-100: #2b2824;
+  --gray-200: #3a3631;
+}
+
+[data-design="sand"] body { background: var(--gray-50); color: var(--gray-800); }
+[data-design="sand"] main a:not(.btn), [data-design="sand"] .portal-content a:not(.btn), [data-design="sand"] .legal a:not(.btn) { color: var(--green-dark); text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+[data-design="sand"] a:hover { text-decoration: underline; text-underline-offset: .18em; }
+/* Ganze Karte als Link: Titel in Textfarbe, nur „Mehr erfahren“ blau (sonst zu viel Blau) */
+[data-design="sand"] main a.card:not(.btn) { color: var(--gray-800); text-decoration: none; }
+[data-design="sand"] a.card:hover { text-decoration: none; border-color: var(--sa-edge); }
+
+/* ─── Schrift: kräftige Überschriften, gleich breite Ziffern ────────────────────────────────── */
+[data-design="sand"] h1, [data-design="sand"] h2 { font-weight: 750; letter-spacing: -.02em; line-height: 1.15; }
+[data-design="sand"] h3 { font-weight: 650; }
+[data-design="sand"] .legal h2 { color: var(--gray-800); }
+[data-design="sand"] .portal-content > h2:first-child, [data-design="sand"] .portal-content > div > h2:first-child { font-size: 1.75rem; }
+[data-design="sand"] .stat-value, [data-design="sand"] .gauge-label, [data-design="sand"] .eflow-value {
+  font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--gray-800);
+}
+[data-design="sand"] td { font-variant-numeric: tabular-nums; }
+
+/* ─── Kopfzeile ─────────────────────────────────────────────────────────────────────────────── */
+[data-design="sand"] .navbar { background: var(--gray-50); box-shadow: none; border-bottom: 1px solid var(--gray-200); }
+[data-design="sand"] .navbar nav a:not(.btn) { color: var(--gray-700); font-weight: 500; }
+[data-design="sand"] .navbar nav a:not(.btn):hover { color: var(--gray-800); }
+[data-design="sand"] .theme-toggle-btn { border-radius: var(--radius); }
+[data-design="sand"] #sidebar-toggle:hover { background: var(--gray-100) !important; }
+
+/* ─── Knöpfe: Logo-Grün als Fläche, dunkle Schrift ──────────────────────────────────────────── */
+[data-design="sand"] .btn { border-radius: var(--radius); font-size: 1rem; font-weight: 600; transition: background .12s, border-color .12s; }
+[data-design="sand"] .btn:hover, [data-design="sand"] .btn:active { transform: none; box-shadow: none; }
+[data-design="sand"] .btn-primary { background: var(--sa-logo); color: var(--sa-on-logo); }
+[data-design="sand"] .btn-primary:hover { background: var(--sa-logo-hover); color: var(--sa-on-logo); text-decoration: none; }
+[data-design="sand"] .btn-secondary { background: transparent; color: var(--gray-800); border: 1px solid var(--sa-edge); }
+[data-design="sand"] .btn-secondary:hover { background: var(--gray-100); border-color: var(--gray-800); text-decoration: none; }
+[data-design="sand"] .btn-danger { background: #a3221a; color: #fff; }
+[data-design="sand"] .btn-danger:hover { background: #831a14; }
+[data-design="sand"] .btn-tint-green { background: var(--green-light); color: #0b5a38; }
+[data-design="sand"] .btn-tint-blue  { background: var(--sa-grid-soft); color: #1d34c2; }
+[data-design="sand"] .btn-tint-amber { background: var(--sa-warn-bg); color: var(--sa-warn-text); }
+[data-design="sand"] .btn-tint-red   { background: #f3d9d3; color: #8a1d16; }
+[data-design="sand"][data-theme="dark"] .btn-tint-green { color: #8fe0b8; }
+[data-design="sand"][data-theme="dark"] .btn-tint-blue  { color: #a9b4ff; }
+[data-design="sand"][data-theme="dark"] .btn-tint-red   { background: #3a1f1d; color: #ffb4ac; }
+
+/* ─── Karten, Tabellen, Meldungen: Linie statt Schatten ─────────────────────────────────────── */
+[data-design="sand"] .card { background: var(--white); border: 1px solid var(--gray-200); border-radius: 8px; box-shadow: none; }
+[data-design="sand"] .features .card:hover { transform: none; box-shadow: none; border-color: var(--sa-edge); }
+[data-design="sand"] .card:hover .feature-icon { transform: none; box-shadow: none; }
+
+[data-design="sand"] th { background: transparent; color: var(--gray-600); font-weight: 600; font-size: .875rem; border-bottom: 1px solid var(--gray-200); }
+[data-design="sand"] thead th { border-bottom-color: var(--gray-800); }
+[data-design="sand"] th.sortable:hover { background: var(--gray-100); }
+[data-design="sand"] td { border-bottom: 1px solid var(--gray-200); }
+[data-design="sand"] tr:hover td { background: var(--gray-100); }
+
+[data-design="sand"] .alert { border-radius: var(--radius); border-width: 1px; }
+[data-design="sand"] .alert-error   { background: #f3d9d3; color: #8a1d16; border-color: #e2b3aa; }
+[data-design="sand"] .alert-success { background: var(--green-light); color: #0b5a38; border-color: #a9d4b6; }
+[data-design="sand"] .alert-warning { background: var(--sa-warn-bg); color: var(--sa-warn-text); border-color: #dcc58a; }
+[data-design="sand"][data-theme="dark"] .alert-error   { background: #3a1f1d; color: #ffb4ac; border-color: #6e2f2a; }
+[data-design="sand"][data-theme="dark"] .alert-success { background: #173225; color: #8fe0b8; border-color: #25503c; }
+[data-design="sand"][data-theme="dark"] .alert-warning { border-color: #6b5714; }
+
+[data-design="sand"] .badge { border-radius: 999px; font-weight: 600; }
+[data-design="sand"] .badge-green  { background: var(--green-light); color: #0b5a38; }
+[data-design="sand"] .badge-yellow { background: var(--sa-warn-bg); color: var(--sa-warn-text); }
+[data-design="sand"] .badge-red    { background: #f3d9d3; color: #8a1d16; }
+[data-design="sand"] .badge-gray   { background: var(--gray-100); color: var(--gray-600); }
+[data-design="sand"] .badge-blue   { background: var(--sa-grid-soft); color: #1d34c2; }
+[data-design="sand"][data-theme="dark"] .badge-green  { color: #8fe0b8; }
+[data-design="sand"][data-theme="dark"] .badge-red    { background: #3a1f1d; color: #ffb4ac; }
+[data-design="sand"][data-theme="dark"] .badge-blue   { color: #a9b4ff; }
+
+/* ─── Formularfelder ────────────────────────────────────────────────────────────────────────── */
+[data-design="sand"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+[data-design="sand"] select,
+[data-design="sand"] textarea { background: var(--white); color: var(--gray-800); border: 1px solid var(--sa-edge); border-radius: var(--radius); box-shadow: none; }
+[data-design="sand"] input:focus, [data-design="sand"] select:focus, [data-design="sand"] textarea:focus,
+[data-design="sand"] .form-group input:focus, [data-design="sand"] .form-group select:focus {
+  outline: 3px solid var(--sa-grid); outline-offset: 1px; border-color: var(--gray-800);
+}
+[data-design="sand"] :is(a, button, summary, .btn):focus-visible { outline: 3px solid var(--sa-grid); outline-offset: 2px; }
+[data-design="sand"] input[type="checkbox"], [data-design="sand"] input[type="radio"] { accent-color: var(--green-dark); }
+[data-design="sand"] .upload-zone { border-color: var(--sa-edge); border-radius: 8px; }
+[data-design="sand"] .upload-zone:hover { border-color: var(--green-dark); background: var(--gray-100); }
+[data-design="sand"] .tab-btn[aria-selected="true"] { color: var(--gray-800); }
+[data-design="sand"] .tab-indicator { background: var(--green-dark); }
+
+/* ─── Portal/Verwaltung: Seitenleiste auf Fläche, aktiver Punkt mit Logo-Grün-Balken ────────── */
+[data-design="sand"] .sidebar { background: var(--white); border-right: 1px solid var(--gray-200); }
+[data-design="sand"] .sidebar-label { letter-spacing: .06em; }
+[data-design="sand"] .sidebar a { color: var(--gray-700); border-radius: var(--radius); }
+[data-design="sand"] .sidebar a:hover { background: var(--gray-100); color: var(--gray-800); text-decoration: none; }
+[data-design="sand"] .sidebar a.active { background: var(--gray-100); color: var(--gray-800); font-weight: 600; box-shadow: inset 3px 0 0 var(--green-dark); }
+[data-design="sand"] .sidebar.collapsed a.active { box-shadow: none; }
+[data-design="sand"] .sidebar.collapsed a .badge { border-color: var(--white); }
+
+[data-design="sand"] .profile-btn { background: var(--gray-100); border: 1px solid var(--gray-200); }
+[data-design="sand"] .profile-btn:hover { border-color: var(--sa-edge); }
+[data-design="sand"] .profile-dropdown { border-radius: 8px; box-shadow: 0 6px 18px rgba(31, 29, 26, .12); }
+[data-design="sand"] .profile-dropdown a:hover { background: var(--gray-100); text-decoration: none; }
+
+/* ─── Energiefluss: Farben aus den Variablen oben, ohne Leuchten ────────────────────────────── */
+[data-design="sand"] .eflow-trail, [data-design="sand"] .eflow-pulse { filter: none; }
+[data-design="sand"] .eflow-hub { background: var(--sa-logo); border-color: var(--sa-logo); }
+[data-design="sand"] .eflow-hub span { color: var(--sa-on-logo); }
+
+/* ─── Website: Startseite ───────────────────────────────────────────────────────────────────── */
+[data-design="sand"] .hero { text-align: left; }
+[data-design="sand"] .hero .container > * { max-width: 40rem; }
+[data-design="sand"] .hero h1 { font-weight: 750; letter-spacing: -.03em; line-height: 1.08; }
+[data-design="sand"] .hero .btn-white { background: var(--sa-logo); color: var(--sa-on-logo); }
+[data-design="sand"] .hero .btn-white:hover { background: var(--sa-logo-hover); }
+/* Mit Foto (home.php, <picture>): Überschrift links oben auf dem Himmel, dezenter Verlauf nur dort,
+   darüber eine dünne Energiefluss-Linie in Logo-Grün. Handy 4:5, Desktop 16:9 (object-fit schneidet zu). */
+[data-design="sand"] .hero.hero-photo {
+  position: relative; isolation: isolate; overflow: hidden; background: #33413f; color: #fff;
+  padding: 0; min-height: min(56.25vw, 86vh);
+}
+[data-design="sand"] .hero-media, [data-design="sand"] .hero-media img {
+  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 65%;
+}
+[data-design="sand"] .hero.hero-photo::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(165deg, rgba(12, 16, 14, .72) 0%, rgba(12, 16, 14, .62) 40%, rgba(12, 16, 14, 0) 70%);
+}
+[data-design="sand"][data-theme="dark"] .hero.hero-photo::before {
+  background: linear-gradient(165deg, rgba(0, 0, 0, .8) 0%, rgba(0, 0, 0, .6) 40%, rgba(0, 0, 0, .2) 100%);
+}
+[data-design="sand"] .hero.hero-photo .container { padding-top: 4.5rem; padding-bottom: 3rem; }
+[data-design="sand"] .hero.hero-photo h1 { color: #fff; font-size: 3.2rem; }
+[data-design="sand"] .hero.hero-photo p { color: #fff; opacity: .94; }
+[data-design="sand"] .hero.hero-photo .btn-outline { background: rgba(12, 16, 14, .55); color: #fff; border: 1px solid rgba(255, 255, 255, .7); }
+[data-design="sand"] .hero.hero-photo .btn-outline:hover { background: rgba(12, 16, 14, .75); }
+[data-design="sand"] .hero-flow { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+[data-design="sand"] .hero-flow path { fill: none; stroke: var(--sa-logo); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+[data-design="sand"] .hero-flow .hero-flow-base { opacity: .35; }
+[data-design="sand"] .hero-flow .hero-flow-pulse { stroke-dasharray: 90 1600; animation: sa-hero-flow 16s linear infinite; }
+@keyframes sa-hero-flow { from { stroke-dashoffset: 1690; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-design="sand"] .hero-flow .hero-flow-pulse { animation: none; stroke-dasharray: none; opacity: 0; }
+}
+/* Ohne Foto: Sand, große Überschrift, unten eine Linie in Logo-Grün */
+[data-design="sand"][data-hero="aus"] .hero {
+  background: var(--gray-50); color: var(--gray-800); padding: 6rem 0 5rem; border-bottom: 4px solid var(--sa-logo);
+}
+[data-design="sand"][data-hero="aus"] .hero h1 { font-size: 3.4rem; }
+[data-design="sand"][data-hero="aus"] .hero p { color: var(--gray-700); font-size: 1.15rem; }
+[data-design="sand"][data-hero="aus"] .hero .btn-white { background: var(--sa-logo); color: var(--sa-on-logo); }
+[data-design="sand"][data-hero="aus"] .hero .btn-outline { background: transparent; color: var(--gray-800); border: 1px solid var(--sa-edge); }
+[data-design="sand"][data-hero="aus"] .hero .btn-outline:hover { background: var(--gray-100); border-color: var(--gray-800); }
+
+[data-design="sand"][data-theme="dark"] .home-figure img { filter: brightness(.88); }
+[data-design="sand"] .feature-icon { background: var(--gray-100); color: var(--green-dark); border-radius: var(--radius); }
+[data-design="sand"] .info-hero { background: var(--gray-50); border-bottom: 1px solid var(--gray-200); }
+[data-design="sand"] .info-more { color: var(--green-dark); text-decoration: underline; text-underline-offset: .18em; }
+[data-design="sand"] footer { background: var(--sa-ink); color: #b9afa0; border-top: 0; font-size: 1rem; }
+[data-design="sand"] footer a:not(.btn) { color: #e9e1d5; }
+[data-design="sand"] footer a:not(.btn):hover { color: #fff; }
+
+@media (max-width: 900px) {
+  [data-design="sand"][data-hero="aus"] .hero { padding: 3.5rem 0 3.5rem; }
+  [data-design="sand"] .hero h1, [data-design="sand"][data-hero="aus"] .hero h1, [data-design="sand"] .hero.hero-photo h1 { font-size: 2.3rem; }
+}
+@media (max-width: 640px) {
+  [data-design="sand"] .hero.hero-photo { min-height: 125vw; }   /* 4:5 */
+  [data-design="sand"] .hero.hero-photo .container { padding-top: 2.5rem; }
+  /* Text nimmt fast die ganze Breite ein: Verlauf von oben statt schräg */
+  [data-design="sand"] .hero.hero-photo::before { background: linear-gradient(180deg, rgba(12, 16, 14, .74) 0%, rgba(12, 16, 14, .6) 45%, rgba(12, 16, 14, 0) 75%); }
+  [data-design="sand"] .hero.hero-photo h1 { font-size: 2.1rem; }
+  [data-design="sand"] .sidebar a.active { box-shadow: inset 0 -3px 0 var(--green-dark); }
+  [data-design="sand"] #main-nav { background: var(--gray-50); backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid var(--gray-200); border-radius: 8px; box-shadow: 0 6px 18px rgba(31, 29, 26, .12); }
+}

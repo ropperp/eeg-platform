@@ -614,7 +614,8 @@ function suggestMqttPassword() {
       <?php foreach (['glas' => ['Neuer Look', 'Glas-Optik: schwebende, durchscheinende Flächen auf einem Blau-Türkis-Verlauf, runde Kacheln und Knöpfe.'],
                       'klassisch' => ['Klassisch', 'Das bisherige, schlichte Dashboard in Weiß und Grün.'],
                       'schlicht' => ['Schlicht', 'Ohne Glas und Verläufe: Papierton, flache Flächen, Serifenüberschriften, Strichzeichnung. Für Website, Anmeldung, Portal und Verwaltung.'],
-                      'modern' => ['Modern', 'Klar und kräftig: tiefgrüne Seitenleiste, weiße Flächen, enge Fettschrift, gelber Akzent. Ohne Glas, Leuchten und Verläufe.']] as $key => [$label, $desc]): ?>
+                      'modern' => ['Modern', 'Klar und kräftig: tiefgrüne Seitenleiste, weiße Flächen, enge Fettschrift, gelber Akzent. Ohne Glas, Leuchten und Verläufe.'],
+                      'sand' => ['Sand', 'Warm und ruhig: Sandton, Logo-Grün für Aktionen, Blau steht für das Netz, Orange für die Sonne. Flach, ohne Verläufe.']] as $key => [$label, $desc]): ?>
         <label class="design-choice">
           <input type="radio" name="portal_design" value="<?= $key ?>" <?= $currentDesign === $key ? 'checked' : '' ?>>
           <span class="design-preview design-preview-<?= $key ?>" aria-hidden="true">

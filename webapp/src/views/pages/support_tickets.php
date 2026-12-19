@@ -29,7 +29,7 @@
       <tr style="cursor:pointer" data-href="/portal/support/<?= $t['id'] ?>">
         <td>
           <?php if (in_array($t['hat_ungelesen'] ?? false, [true, 't', '1', 1], true)): ?>
-            <span title="Ungelesene Nachricht" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#dc2626;margin-right:.5rem"></span>
+            <span title="Ungelesene Nachricht" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:.5rem"></span>
           <?php endif; ?>
           <?= htmlspecialchars($t['subject']) ?>
         </td>

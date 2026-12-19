@@ -791,7 +791,7 @@ Body: `{"esp_offline_after_minutes": 5}`.
 
 ### POST /api/v1/admin/settings/design
 
-Body: `{"portal_design": "glas"|"klassisch"|"schlicht"|"modern", "hero_banner": true|false}` -- Portal-Design der ganzen Plattform
+Body: `{"portal_design": "glas"|"klassisch"|"schlicht"|"modern"|"sand", "hero_banner": true|false}` -- Portal-Design der ganzen Plattform
 („Neuer Look“, bisheriges Design bzw. „Schlicht“ = Papierton, flache Flächen, für Website, Anmeldung und Portal). 400 bei anderem Wert. `hero_banner` (optional) schaltet das Foto im Kopf der Startseite ein/aus (alle Designs). Aktuelle Werte als
 `portal_design`/`hero_banner` in `GET /api/v1/admin/settings`.
 

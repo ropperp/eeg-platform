@@ -43,11 +43,10 @@ COPY webapp/routes/ /var/www/html/routes/
 # mitgelieferten Standard-Dateien an, statt eine leere/kaputte Seite auszuliefern.
 COPY latex-service/templates/ /var/www/html/latex-templates-default/
 COPY webapp/public/assets/docs/infoblatt-eeg-strompool-feldkirchen-suedwest.pdf /var/www/html/latex-templates-default/infoblatt.pdf
-# Gleiches Logo als Standard für beide Varianten -- bis der Platform-Admin über
-# /admin/templates eine eigene, für Dark-Mode optimierte Grafik hochlädt (siehe
-# logo-img-light/-dark in app.css), zeigt der Dark-Mode ersatzweise das Light-Logo.
+# Standard-Logos mit transparentem Grund (19.12.2026): hell = dunkle Schrift, dunkel = helle Schrift.
+# Ein Upload über /admin/templates (Volume) gewinnt weiterhin.
 COPY webapp/public/assets/images/logo.png /var/www/html/latex-templates-default/logo-light.png
-COPY webapp/public/assets/images/logo.png /var/www/html/latex-templates-default/logo-dark.png
+COPY webapp/public/assets/images/logo-dark.png /var/www/html/latex-templates-default/logo-dark.png
 # Favicon/Tab-Icon (Vorfall 29.10.2026, Patrick: weißer Kasten im Browser-Tab bei Dark Mode) --
 # favicon.ico/favicon-16.png/favicon-32.png/apple-touch-icon.png/icon-192.png/icon-512.png sind
 # bewusst NICHT mehr unter webapp/public/ (dort würde nginx sie als statische Dateien direkt

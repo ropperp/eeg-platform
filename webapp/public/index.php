@@ -225,11 +225,12 @@ function platformDesign(): string
 /**
  * Verfügbare Designs. 'schlicht' (10.12.2026 Anmeldung, 11.12.2026 auch Website und Portal/
  * Verwaltung per assets/css/schlicht.css) = Papierton, flache Flächen, Serifenüberschriften.
+ * 'sand' (19.12.2026, assets/css/sand.css) = Sand + Logo-Grün, Regeln in docs/DESIGN.md.
  */
-const PLATFORM_DESIGNS = ['klassisch', 'glas', 'schlicht', 'modern'];
+const PLATFORM_DESIGNS = ['klassisch', 'glas', 'schlicht', 'modern', 'sand'];
 
 /** Anzeigenamen der Designs (Audit-Log, Admin-Oberfläche). */
-const PLATFORM_DESIGN_NAMES = ['klassisch' => 'Klassisch', 'glas' => 'Neuer Look (Glas)', 'schlicht' => 'Schlicht', 'modern' => 'Modern'];
+const PLATFORM_DESIGN_NAMES = ['klassisch' => 'Klassisch', 'glas' => 'Neuer Look (Glas)', 'schlicht' => 'Schlicht', 'modern' => 'Modern', 'sand' => 'Sand'];
 
 /**
  * Hero-Banner der Startseite (11.12.2026): true = Foto bzw. mitgelieferte Landschaft hinter dem Kopf-

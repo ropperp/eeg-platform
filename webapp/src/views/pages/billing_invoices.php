@@ -35,7 +35,7 @@ $paymentMeta = [
         <span style="color:var(--gray-600)">Positive Salden werden per SEPA eingezogen, negative vom Obmann überwiesen.</span>
       <?php endif; ?>
       <div style="height:7px;background:var(--gray-100);border-radius:4px;margin-top:.5rem;overflow:hidden">
-        <div style="height:100%;width:<?= $paymentTotal ? round($paymentDone / $paymentTotal * 100) : 0 ?>%;background:#16a34a"></div>
+        <div style="height:100%;width:<?= $paymentTotal ? round($paymentDone / $paymentTotal * 100) : 0 ?>%;background:var(--ok)"></div>
       </div>
     </div>
   </div>
@@ -100,7 +100,7 @@ $paymentMeta = [
         <td data-label="Rechnung" style="font-size:.8rem"><code><?= htmlspecialchars($inv['rechnungsnummer']) ?></code></td>
         <td data-label="Betrag (brutto)" style="text-align:right;white-space:nowrap">
           <?php $betrag = (float)$inv['brutto_eur']; ?>
-          <span style="color:<?= $betrag < 0 ? '#16a34a' : 'var(--gray-800)' ?>;font-weight:600"><?= number_format($betrag, 2, ',', '.') ?> €</span>
+          <span style="color:<?= $betrag < 0 ? 'var(--ok)' : 'var(--gray-800)' ?>;font-weight:600"><?= number_format($betrag, 2, ',', '.') ?> €</span>
         </td>
         <td class="rt-hide" style="font-size:.85rem;white-space:nowrap"><?= date('d.m.Y', strtotime($inv['created_at'])) ?></td>
         <td data-label="Versendet">
