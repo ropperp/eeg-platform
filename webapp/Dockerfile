@@ -1,5 +1,5 @@
 # Version + Digest fest (reproduzierbare Builds); Updates schlägt Dependabot vor (.github/dependabot.yml).
-FROM php:8.4.27-fpm-alpine@sha256:511af6fa3ef55c4ea0c68bb47096ba4b81771ab4949bde7813807bf177efda11
+FROM php:8.6.0-fpm-alpine@sha256:31d659619113bbf45ca69dfb04c7220f095c2b814d58ea373204aaa237eeb2a1
 
 # PHP-Extensions. Python/pandas für den EDA-Import liegen seit 16.11.2026 im eigenen Container
 # eda-worker (eda-parser/Dockerfile), nicht mehr hier.
