@@ -459,6 +459,30 @@ Häufigste Ursachen:
 - **nginx wurde nach Renewal/Änderung nicht neu geladen** → `sudo systemctl reload nginx`.
 Nach jeder Änderung: `sudo nginx -t && sudo systemctl reload nginx`.
 
+### Monitoring meldet mehrmals täglich „backend_down“ (nginx-Proxy liefert 503), 20.12.2026
+**Status: Ursache eingegrenzt, nicht abschließend geklärt (Beobachtung läuft).**
+Symptom: der externe Monitor (prüft alle 10 Min.) meldete 8–9 Ausfälle pro Tag. Befund:
+- Der Pi selbst läuft durch: kein Neustart, kein Container-Neustart, kein Speicher-/Plattenproblem,
+  keine Unterspannung, Link bleibt „up“ (`/sys/class/net/eth0/carrier_changes` unverändert).
+- In **Phasen** (z. B. 20.12. 12:45–13:48) empfängt der Pi etwa alle 5 Minuten für 3–10 s **gar
+  keine Pakete** (auch keine Broadcasts), sendet aber weiter. Netzwerkchip zählt dabei 0 Fehler
+  (`/usr/sbin/ethtool -S eth0`), der Switch-Port ebenfalls 0 Fehler/Verwerfungen, keine STP-/Loop-Events.
+  Folge im Log nur: Docker meldet DNS-Timeouts (`[resolver] failed to query external DNS server`).
+  Trifft der Monitor so einen Aussetzer, zählt er ihn als bis zu 10-minütigen Ausfall.
+- EEE (Energiesparen am Ethernet) ausgeschlossen: Switch bietet es nicht an (`ethtool --show-eee`).
+- Nächster Test, falls die Phasen wiederkehren: anderer Switch-Port und anderes Kabel; bleibt es,
+  liegt es am Netzwerkteil des Pi.
+
+Nebenbefunde und Fixes am selben Tag:
+- **Täglicher 03:00-Neustart abgeschaltet** (`/etc/cron.d/eeg-daily-reboot` nach `/root/` verschoben):
+  er half gegen die Aussetzer nicht und verursachte am 19.12. selbst einen 30-Minuten-Ausfall
+  (Pi hing kurz nach dem Hochfahren, bis der Watchdog neu startete). Watchdog bleibt aktiv.
+- **mosquitto-Log** (`/opt/eeg/mosquitto/log/mosquitto.log`) war mit `log_type all` auf 3,6 GB
+  gewachsen (jede Messung, nie rotiert). Jetzt `log_dest stdout` ohne debug/publish, also im
+  rotierten Docker-Log (`docker compose logs mosquitto`). Alte Datei kann gelöscht werden
+  (siehe `docs/BETRIEBSHANDBUCH.md`, 20.12.2026).
+- Diagnose ohne sudo: `journalctl` ist nicht persistent, Ersatz ist `/var/log/journal-persist.log`.
+
 ### Raspberry Pi hängt sich auf (im Netz sichtbar, aber kein SSH/Terminal mehr)
 Klassischer I/O-Stall (SD-Karte am Ende, RAM/Swap voll, Unterspannung oder volllaufende
 Platte). Ausführliche Diagnose, Ursachen und v. a. **Selbstheilung per Hardware-Watchdog**
@@ -477,6 +501,7 @@ lassen.
 > echo "0 3 * * * root /sbin/reboot" | sudo tee /etc/cron.d/eeg-daily-reboot
 > sudo chmod 644 /etc/cron.d/eeg-daily-reboot
 > ```
+> **Abgeschaltet am 20.12.2026** (siehe Vorfall „backend_down“ oben): Neustart verursachte selbst Ausfälle.
 > Log für Fehler/Neustarts einzelner **Dienste** (nicht des ganzen Pi): `/var/log/eeg-health.log`
 > (aus `scripts/health_monitor.sh`, alle 5 Min. per Cron, siehe Abschnitt „Container-Healthchecks
 > & Selbstheilung" weiter unten) -- `tail -100 /var/log/eeg-health.log` zeigt die letzten

@@ -21,7 +21,7 @@ ganz unten. Quelle der Wahrheit ist immer `docker-compose.yml`; diese Datei erkl
 | `./database/init.sql` | `/docker-entrypoint-initdb.d/init.sql` | timescaledb | Schema **nur beim allerersten** Start einer leeren DB |
 | `/opt/eeg/redis` | `/data` | redis | Session-Cache-Persistenz |
 | `/opt/eeg/mosquitto/data` | `/mosquitto/data` | mosquitto | MQTT-Broker-Daten |
-| `/opt/eeg/mosquitto/log` | `/mosquitto/log` | mosquitto | MQTT-Log |
+| `/opt/eeg/mosquitto/log` | `/mosquitto/log` | mosquitto | ungenutzt seit 20.12.2026 (Log jetzt im Docker-Log) |
 | `/opt/eeg/mosquitto/certs` | `/mosquitto/certs` (ro) | mosquitto | TLS-Zertifikat (selbstsigniert, `scripts/mqtt_secure_setup.sh`) — **nicht** in Git |
 | `/opt/eeg/mosquitto/passwd` | `/mosquitto/config/passwd` (ro) | mosquitto | Benutzername/Passwort-Datei — **nicht** in Git |
 | `./docker/mosquitto/config/mosquitto.conf` | `/mosquitto/config/mosquitto.conf` | mosquitto | Broker-Config (aus Repo) |

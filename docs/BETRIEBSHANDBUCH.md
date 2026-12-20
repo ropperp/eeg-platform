@@ -1704,3 +1704,16 @@ docker compose up -d --build
 > unter /admin/templates eine transparente Fassung hochladen. Bilder für die Startseite: Dateien unter
 > `webapp/public/images/` mit gleichem Namen ersetzen (Liste in `docs/DESIGN.md`), dann neu bauen.
 
+> **Einmalig nach dem Update vom 20.12.2026 -- mosquitto loggt ins Docker-Log** (keine Migration):
+> ```bash
+> cd /opt/eeg-platform
+> # 1. Neuen Stand holen und nur mosquitto neu starten (ESPs verbinden sich in Sekunden neu)
+> git pull origin main && docker compose up -d mosquitto
+> # 2. Erfolg prüfen: Status "healthy" und Log-Zeilen erscheinen
+> docker compose ps mosquitto && docker compose logs --tail=5 mosquitto
+> # 3. Alte, nicht mehr beschriebene Log-Datei (ca. 3,6 GB) löschen
+> sudo rm /opt/eeg/mosquitto/log/mosquitto.log
+> ```
+> Rückfall: `git revert <commit>` und `docker compose up -d mosquitto` (schreibt dann wieder in die Datei).
+> Ebenfalls am 20.12.2026: täglicher 03:00-Neustart abgeschaltet
+> (`sudo mv /etc/cron.d/eeg-daily-reboot /root/eeg-daily-reboot.deaktiviert`; Rückgängig: umgekehrt verschieben).
