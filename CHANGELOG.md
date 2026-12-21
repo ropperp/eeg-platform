@@ -18,9 +18,15 @@ getesteter Stand deployen oder dorthin zurückrollen (siehe „Bestimmte Version
 
 ## [Unreleased]
 
+Änderungen, die noch keinem Versions-Tag zugeordnet sind, sammeln sich hier.
+
+## [0.12.0] – 2026-12-21
+
+### ESP und Stabilität (20./21.12.2026)
 - ESP-Firmware 1.4.0: Messwerte alle 5 s lesen, gebündelt alle 30 s senden (Puffer bei Verbindungsabbruch); Selbstheilung gegen Hänger (Loop-Watchdog, Setup-Portal-Neuversuch, Neustart ohne MQTT, täglicher Neustart). mqtt-subscriber nimmt Einzel- und Bündelformat an. **Erst Plattform aktualisieren, dann Firmware-Release.**
 - mosquitto loggt ins rotierte Docker-Log statt in eine nie rotierte Datei.
-Änderungen, die noch keinem Versions-Tag zugeordnet sind, sammeln sich hier.
+- Täglicher 03:00-Neustart des Pi abgeschaltet; Vorfall Netz-Aussetzer in `docs/VORFAELLE.md`.
+- mqtt-subscriber speichert WLAN-Passwörter ohne `APP_SECRET` nicht und loggt keine Roh-Nachrichten mehr.
 
 ### Fünftes Design „Sand“ (19.12.2026)
 - Neues auswählbares Design „Sand“ (Platform-Admin → Einstellungen → Design): Sandton, Logo-Grün `#19c37d` für Aktionen,
