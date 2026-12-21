@@ -17,6 +17,9 @@ getesteter Stand deployen oder dorthin zurückrollen (siehe „Bestimmte Version
 ---
 
 ## [Unreleased]
+
+- ESP-Firmware 1.4.0: Messwerte alle 5 s lesen, gebündelt alle 30 s senden (Puffer bei Verbindungsabbruch); Selbstheilung gegen Hänger (Loop-Watchdog, Setup-Portal-Neuversuch, Neustart ohne MQTT, täglicher Neustart). mqtt-subscriber nimmt Einzel- und Bündelformat an. **Erst Plattform aktualisieren, dann Firmware-Release.**
+- mosquitto loggt ins rotierte Docker-Log statt in eine nie rotierte Datei.
 Änderungen, die noch keinem Versions-Tag zugeordnet sind, sammeln sich hier.
 
 ### Fünftes Design „Sand“ (19.12.2026)

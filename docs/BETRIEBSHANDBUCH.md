@@ -1717,3 +1717,28 @@ docker compose up -d --build
 > Rückfall: `git revert <commit>` und `docker compose up -d mosquitto` (schreibt dann wieder in die Datei).
 > Ebenfalls am 20.12.2026: täglicher 03:00-Neustart abgeschaltet
 > (`sudo mv /etc/cron.d/eeg-daily-reboot /root/eeg-daily-reboot.deaktiviert`; Rückgängig: umgekehrt verschieben).
+
+> **Einmalig nach dem Update vom 21.12.2026 -- gebündelte ESP-Messwerte (Firmware 1.4.0)** (keine Migration).
+> **Reihenfolge ist wichtig:** zuerst die Plattform aktualisieren, erst DANACH den Firmware-Release auf GitHub
+> veröffentlichen. Ein alter mqtt-subscriber versteht das neue Bündelformat nicht und würde Nullwerte speichern.
+> ```bash
+> cd /opt/eeg-platform
+> # 1. Neuen Stand holen, mqtt-subscriber neu bauen (nimmt alte UND neue Firmware an)
+> git pull origin main && docker compose up -d --build mqtt-subscriber
+> # 2. Erfolg prüfen: "healthy", Messwerte kommen weiter an
+> docker compose ps mqtt-subscriber && docker compose logs --tail=20 mqtt-subscriber
+> # 3. Doppelte keycloak_sync-Zeile in der crontab entfernen (lief jede Minute zweimal), behält die erste
+> crontab -l > ~/crontab.bak-20261221 && crontab -l | awk '!(/keycloak_sync/ && seen++)' | crontab -
+> crontab -l | grep -c keycloak_sync     # muss 1 ausgeben
+> ```
+> Erst danach Release `p1-smartmeter-v1.4.0` mit `p1-smartmeter.bin` anlegen (Ablauf: `esp32-firmware/p1-smart-meter/README.md`).
+> Rückfall: Plattform `git revert <commit>` + Schritt 1; crontab `crontab ~/crontab.bak-20261221`; Firmware: Release
+> 1.4.0 löschen und 1.3.2 als neuen Release 1.4.1 erneut veröffentlichen (Geräte installieren nur höhere Versionen).
+>
+> nginx-Proxy (10.0.0.144, eigener Host): `proxy_connect_timeout` 5s → 15s, damit kurze Netz-Aussetzer keine 503 mehr erzeugen:
+> ```bash
+> sudo sed -i.bak-20261221 's/proxy_connect_timeout 5s;/proxy_connect_timeout 15s;/' /etc/nginx/sites-available/70_stromfueralle.conf
+> sudo nginx -t && sudo systemctl reload nginx
+> grep -n proxy_connect_timeout /etc/nginx/sites-available/70_stromfueralle.conf   # zeigt 15s
+> ```
+> Rückfall: `sudo cp /etc/nginx/sites-available/70_stromfueralle.conf.bak-20261221 /etc/nginx/sites-available/70_stromfueralle.conf && sudo nginx -t && sudo systemctl reload nginx`.

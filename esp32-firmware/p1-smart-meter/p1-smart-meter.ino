@@ -39,6 +39,7 @@
 #include <DNSServer.h>
 #include <HTTPClient.h>
 #include <HTTPUpdate.h>
+#include <esp_task_wdt.h>
 #include <ArduinoJson.h>   // Library Manager: "ArduinoJson" (Benoit Blanchon), v7 -- fuer
                            // checkForFirmwareUpdate() weiter unten, einzige zusaetzliche
                            // Abhaengigkeit fuer das automatische Firmware-Update.
@@ -87,7 +88,7 @@ const char* ntpServer = "pool.ntp.org";
 // -- Firmware-Auto-Update (GitHub Releases) --------------------------------
 // Bei jedem Release (siehe checkForFirmwareUpdate() weiter unten fuer den genauen Ablauf)
 // diese Version erhoehen, sonst erkennt kein Geraet das neue Release als "neuer".
-#define FIRMWARE_VERSION  "1.3.2"
+#define FIRMWARE_VERSION  "1.4.0"
 // owner/repo -- fuer ein eigenes/separates Firmware-Repo hier einfach umtragen, sonst bleibt
 // alles unveraendert (die Plattform selbst kuemmert sich nicht darum, das ist rein Firmware-seitig).
 #define OTA_UPDATE_REPO   "ropperp/eeg-platform"
@@ -156,6 +157,26 @@ unsigned long lastValidFrameMillis = 0;
 bool meterReachable() {
   return lastValidFrameMillis != 0 && (millis() - lastValidFrameMillis) < METER_TIMEOUT_MS;
 }
+
+// ── Gebuendeltes Senden (seit 1.4.0) ─────────────────────────
+// Messwerte werden weiter alle cfgLiveSec (Standard 5 s) gelesen und gesammelt, aber nur alle
+// LIVE_SEND_SEC in EINER MQTT-Nachricht verschickt (weniger Funk, weniger Header-Overhead).
+// Payload: {"znr":"…","s":[[alter_s,pp,pm,ep,em],…]} -- alter_s = Sekunden vor dem Senden, so
+// braucht das Geraet keine genaue Uhrzeit. Ist MQTT gerade weg, bleiben die Werte im Puffer und
+// gehen mit der naechsten Verbindung raus (aelteste fallen bei vollem Puffer heraus).
+#define LIVE_SEND_SEC 30
+#define MAX_SAMPLES   36
+struct Sample { unsigned long ms; long pp, pm, ep, em; };
+Sample samples[MAX_SAMPLES];
+int    sampleCount = 0;
+
+// ── Selbstheilung gegen Haenger (seit 1.4.0) ──────────────────
+#define LOOP_WDT_SEC        120            // loop() haengt laenger → Neustart (Hardware-Watchdog)
+#define AP_RETRY_MS         (10UL * 60UL * 1000UL)  // Setup-Portal trotz gespeichertem WLAN → nach 10 Min. neu versuchen
+#define MQTT_OFFLINE_MS     (15UL * 60UL * 1000UL)  // 15 Min. ohne MQTT-Verbindung → Neustart
+#define DAILY_RESTART_MS    (24UL * 60UL * 60UL * 1000UL)  // vorsorglich 1x taeglich (Speicher-Fragmentierung)
+#define MIN_FREE_HEAP       20000
+unsigned long lastMqttOkMillis = 0;
 
 // ── Frame Buffer ─────────────────────────────────────────────
 #define MAX_FRAME 1024    // Max. Framegroesse in Bytes
@@ -312,35 +333,45 @@ void parseObis(uint8_t* plain, int len) {
     return;
   }
 
-  // ── MQTT Publish (gedrosselt auf cfgLiveSec, Standard 5s) ────────────
-  // Bewusst UNABHAENGIG von cfgStatusSec (Heartbeat/Online-Check) -- wie oft Live-Werte
-  // gesendet werden, hat nichts mit der Online/Offline-Ueberpruefung des ESP zu tun.
-  static unsigned long lastMqttPublish = 0;
-  if (millis() - lastMqttPublish < (unsigned long)cfgLiveSec * 1000) return;
-  lastMqttPublish = millis();
-
-  mqttReconnect();
-  if (mqttClient.connected()) {
-    String zn = topicSafe(cfgZaehler);
-    if (cfgRC.length() > 0 && zn.length() > 0) {
-      String topic;
-      if (cfgMqttTopic.length() > 0) {
-        topic = cfgMqttTopic;
-        topic.replace("{rc}",      cfgRC);
-        topic.replace("{zaehler}", zn);
-      } else {
-        topic = String("eeg/") + cfgRC + "/meter/" + zn + "/live";
-      }
-      String payload = "{";
-      payload += "\"pp\":"    + String(pplusW)   + ",";
-      payload += "\"pm\":"    + String(pminusW)  + ",";
-      payload += "\"ep\":"    + String(eplusWh)  + ",";
-      payload += "\"em\":"    + String(eminusWh) + ",";
-      payload += "\"znr\":\"" + zaehlerNr        + "\"";
-      payload += "}";
-      mqttClient.publish(topic.c_str(), payload.c_str());
-    }
+  // ── Messwert sammeln (alle cfgLiveSec, Standard 5 s) ─────────────────
+  // Gesendet wird gebuendelt in sendLiveBatch() (loop(), alle LIVE_SEND_SEC).
+  static unsigned long lastSample = 0;
+  if (lastSample != 0 && millis() - lastSample < (unsigned long)cfgLiveSec * 1000) return;
+  lastSample = millis();
+  if (sampleCount == MAX_SAMPLES) {          // voll (MQTT laenger weg): aeltesten verwerfen
+    memmove(samples, samples + 1, sizeof(Sample) * (MAX_SAMPLES - 1));
+    sampleCount--;
   }
+  samples[sampleCount++] = { millis(), pplusW, pminusW, eplusWh, eminusWh };
+}
+
+String liveTopic() {
+  String zn = topicSafe(cfgZaehler);
+  if (cfgRC.length() == 0 || zn.length() == 0) return "";
+  if (cfgMqttTopic.length() > 0) {
+    String t = cfgMqttTopic;
+    t.replace("{rc}", cfgRC);
+    t.replace("{zaehler}", zn);
+    return t;
+  }
+  return String("eeg/") + cfgRC + "/meter/" + zn + "/live";
+}
+
+// Schickt alle gesammelten Messwerte in einer Nachricht. Puffer wird nur bei Erfolg geleert.
+void sendLiveBatch() {
+  if (sampleCount == 0 || !mqttClient.connected()) return;
+  String topic = liveTopic();
+  if (topic.length() == 0) return;
+  unsigned long now = millis();
+  String payload = "{\"znr\":\"" + zaehlerNr + "\",\"s\":[";
+  for (int i = 0; i < sampleCount; i++) {
+    if (i) payload += ",";
+    payload += "[" + String((now - samples[i].ms) / 1000) + "," + String(samples[i].pp) + "," +
+               String(samples[i].pm) + "," + String(samples[i].ep) + "," + String(samples[i].em) + "]";
+  }
+  payload += "]}";
+  if (mqttClient.publish(topic.c_str(), payload.c_str())) sampleCount = 0;
+  else if (payload.length() > 1900) sampleCount = 0;   // passt nie in den MQTT-Puffer: verwerfen statt ewig festhaengen
 }
 
 // ── AES-128-GCM Entschluesselung ─────────────────────────────
@@ -696,6 +727,7 @@ void loadConfig() {
   cfgMqttTopic = prefs.getString("mqtt_topic", "");
   cfgStatusSec = prefs.getInt("status_sec", 30);
   cfgLiveSec   = prefs.getInt("live_sec", 5);
+  if (cfgLiveSec > 60) cfgLiveSec = 60;   // Puffer (36 Werte) soll den 5-Min.-Nachlauf des Rollups nicht ueberschreiten
   cfgAutoUpdate = prefs.getBool("auto_update", true);
   cfgUpdateSec  = prefs.getInt("update_sec", 3600);
 }
@@ -888,6 +920,7 @@ void checkForFirmwareUpdate() {
 
     WiFiClientSecure updateClient;
     updateClient.setInsecure();
+    httpUpdate.onProgress([](int, int) { esp_task_wdt_reset(); });  // Download kann laenger als LOOP_WDT_SEC dauern
     httpUpdate.rebootOnUpdate(true);  // Geraet startet nach erfolgreichem Update automatisch neu
     t_httpUpdate_return ret = httpUpdate.update(updateClient, downloadUrl);
     // HTTP_UPDATE_OK wird hier nie erreicht -- das Geraet startet vorher neu (rebootOnUpdate).
@@ -1079,8 +1112,8 @@ String buildSettingsPage() {
   h += "<div class='hint'>benutzername und passwort nur leer lassen, wenn der broker (noch) keine Anmeldung verlangt.</div>";
   h += "<label>heartbeat-intervall (sekunden)</label><input id='ssec' type='number' min='10' max='300' value='" + String(cfgStatusSec) + "' placeholder='30'>";
   h += "<div class='hint'>wie oft der esp seinen online-status an eeg/{rc}/meter/{zaehler}/status meldet. default: 30 s.</div>";
-  h += "<label>live-daten-intervall (sekunden)</label><input id='lsec' type='number' min='2' max='300' value='" + String(cfgLiveSec) + "' placeholder='5'>";
-  h += "<div class='hint'>wie oft Bezug/Einspeisung gesendet werden -- unabhaengig vom Heartbeat-Intervall oben. default: 5 s.</div>";
+  h += "<label>mess-intervall (sekunden, gesendet wird gebuendelt alle 30 s)</label><input id='lsec' type='number' min='2' max='60' value='" + String(cfgLiveSec) + "' placeholder='5'>";
+  h += "<div class='hint'>wie oft Bezug/Einspeisung gelesen werden; gesendet wird gebuendelt alle 30 s. default: 5 s, max. 60 s.</div>";
   h += "</div>";
   h += "<button class='save' onclick='save()'>speichern</button>";
   h += "<div id='msg'></div>";
@@ -1170,6 +1203,7 @@ void handleSaveConfig() {
   prefs.putInt("status_sec", cfgStatusSec);
   cfgLiveSec = server.arg("live_sec").toInt();
   if (cfgLiveSec < 2) cfgLiveSec = 5;
+  if (cfgLiveSec > 60) cfgLiveSec = 60;
   prefs.putInt("live_sec", cfgLiveSec);
   cfgAutoUpdate = server.arg("auto_update") == "1";
   prefs.putBool("auto_update", cfgAutoUpdate);
@@ -1238,8 +1272,15 @@ void setup() {
 
   loadConfig();
 
+  // Hardware-Watchdog fuer loop(): haengt ein Durchlauf laenger als LOOP_WDT_SEC (z.B. TLS-/
+  // Netzwerk-Aufruf blockiert), startet der ESP neu statt wochenlang still zu stehen.
+  esp_task_wdt_config_t wdtCfg = { .timeout_ms = LOOP_WDT_SEC * 1000, .idle_core_mask = 1, .trigger_panic = true };
+  if (esp_task_wdt_reconfigure(&wdtCfg) != ESP_OK) addLog("Watchdog konnte nicht eingestellt werden");
+  enableLoopWDT();
+
   if (connectSTA()) {
     apMode = false;
+    WiFi.setAutoReconnect(true);
     Serial.println("\nWLAN verbunden. IP: " + WiFi.localIP().toString());
 
     configTime(0, 0, ntpServer);   // NTP (UTC) fuer ts im Payload
@@ -1288,7 +1329,7 @@ void setup() {
 
     applyMqttClientMode();
     mqttClient.setCallback(onMqttMessage);  // fuer die MQTT-Fernkonfiguration, siehe onMqttMessage()
-    mqttClient.setBufferSize(384);          // Standard (256 Byte) ist knapp fuer laengere Domains im JSON-Kommando
+    mqttClient.setBufferSize(2048);         // gebuendelte Live-Werte (bis MAX_SAMPLES Eintraege) + JSON-Kommandos
 
     P1Serial.begin(115200, SERIAL_8N1, 16, 17, true);  // invert=true, siehe Kommentar bei P1Serial oben
 
@@ -1303,18 +1344,48 @@ void setup() {
 void loop() {
   if (apMode) {
     dnsServer.processNextRequest();
+    static unsigned long lastPortalUse = 0;
+    if (server.client()) lastPortalUse = millis();   // nicht neu starten, waehrend jemand das Formular bedient
     server.handleClient();
+    // Haeufigster Grund fuer "Geraet wochenlang tot": nach einem Stromausfall startet der ESP
+    // schneller als der Router, findet kein WLAN und bliebe sonst fuer immer im Setup-Portal.
+    if (cfgSsid.length() > 0 && millis() > AP_RETRY_MS && millis() - lastPortalUse > AP_RETRY_MS) ESP.restart();
     return;
   }
 
+  // MQTT-Verbindung selbst halten (vorher nur im Sende-Pfad), hoechstens alle 5 s ein Versuch.
+  static unsigned long lastReconnectTry = 0;
+  if (!mqttClient.connected() && millis() - lastReconnectTry > 5000) {
+    lastReconnectTry = millis();
+    if (WiFi.status() == WL_CONNECTED) mqttReconnect();
+  }
+  if (mqttClient.connected()) lastMqttOkMillis = millis();
+
   mqttClient.loop();
+
+  // Gebuendelt senden; danach ggf. vorsorglich neu starten (Puffer ist dann leer, nichts geht verloren).
+  static unsigned long lastBatch = 0;
+  if (millis() - lastBatch >= LIVE_SEND_SEC * 1000UL) {
+    lastBatch = millis();
+    sendLiveBatch();
+    if (sampleCount == 0 && mqttClient.connected() && !pendingReconfigActive &&
+        (millis() > DAILY_RESTART_MS || ESP.getFreeHeap() < MIN_FREE_HEAP)) {
+      addLog("Vorsorglicher Neustart (Laufzeit/Speicher)");
+      mqttClient.disconnect();
+      ESP.restart();
+    }
+  }
+  // Lange ohne Plattform-Verbindung (WLAN/MQTT haengt): Neustart loest die meisten Faelle.
+  if (millis() - lastMqttOkMillis > MQTT_OFFLINE_MS) {
+    addLog("Seit 15 Min. keine MQTT-Verbindung -- Neustart");
+    ESP.restart();
+  }
 
   // Rollback-Watchdog fuer eine per MQTT-Fernkonfiguration angestossene Aenderung (siehe
   // onMqttMessage()): wird innerhalb von MQTT_RECONFIG_ROLLBACK_MS keine erfolgreiche
   // Verbindung mit den NEUEN Werten hergestellt (z.B. Tippfehler in der neuen Domain), automatisch
   // auf die vorherigen, bekannt funktionierenden Werte zurueckfallen -- reines Warten reicht
-  // hier, der naechste mqttReconnect()-Versuch passiert wie gewohnt ueber den Live-Daten-Pfad
-  // weiter unten in dieser Funktion.
+  // hier, die Reconnect-Versuche kommen aus dem MQTT-Block am Anfang von loop() (alle 5 s).
   if (pendingReconfigActive) {
     if (mqttClient.connected()) {
       pendingReconfigActive = false;

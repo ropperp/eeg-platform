@@ -38,7 +38,7 @@ Pinout siehe Kopfkommentar in `p1-smart-meter.ino`.
 - MQTT-Publish der Live-Werte auf `eeg/{rc}/meter/{zaehler}/live`, gedrosselt auf ein
   konfigurierbares Intervall (`live-daten-intervall` im `/config`-Formular, Standard **5 s** --
   bewusst getrennt vom Heartbeat-Intervall, siehe unten)
-  (Payload: `{"pp":…,"pm":…,"ep":…,"em":…,"znr":"…"}`, siehe `mqtt-subscriber/main.py`). Die
+  (Payload: `{"pp":…,"pm":…,"ep":…,"em":…,"znr":"…"}`, siehe `mqtt-subscriber/main.py`; **seit 1.4.0 gebündelt**, siehe Abschnitt „Gebündeltes Senden und Selbstheilung“). Die
   Plattform ordnet ausschließlich nach der im Topic übertragenen (= im `/config`-Formular
   eingetragenen) Zählernummer zu -- die Firmware vergleicht diese vor jedem Publish gegen die
   tatsächlich aus dem P1-Telegramm gelesene (`znr` im Payload) und sendet bei Abweichung nicht,
@@ -98,6 +98,35 @@ Pinout siehe Kopfkommentar in `p1-smart-meter.ino`.
   bei Bedarf herunter und flasht sich selbst. Kein Kabel, kein gemeinsames WLAN, kein
   Vor-Ort-Termin nötig -- funktioniert auch bei Geräten, die schon beim Mitglied zuhause verbaut
   sind. Details, Release-Ablauf und wichtige Einschränkungen: siehe eigener Abschnitt unten.
+
+## Gebündeltes Senden und Selbstheilung (seit Firmware 1.4.0, 21.12.2026)
+
+- **Gebündelt senden:** Der Zähler wird weiter alle `cfgLiveSec` (Standard 5 s, im Formular
+  „mess-intervall“) gelesen, gesendet wird aber nur alle 30 s eine Nachricht mit allen Werten:
+  `{"znr":"…","s":[[alter_s,pp,pm,ep,em],…]}` (`alter_s` = Sekunden vor dem Senden, das Gerät braucht
+  so keine genaue Uhrzeit). Ist die Plattform kurz nicht erreichbar, bleiben bis zu 36 Werte im Puffer
+  und gehen mit der nächsten Verbindung raus. `mqtt-subscriber` (`expand_live_payload()`) nimmt das
+  neue und das alte Einzelformat an. **Plattform immer zuerst aktualisieren, dann den Release
+  veröffentlichen** (ein alter Subscriber würde Nullwerte speichern).
+- **Selbstheilung** gegen wochenlange Hänger (ein Gerät lief Nov./Dez. 2026 einen Monat nicht):
+  - Loop-Watchdog 120 s: hängt `loop()` (z. B. ein blockierender Netzwerkaufruf), startet der ESP neu.
+  - Setup-Portal mit gespeichertem WLAN: nach 10 Min. Neustart und neuer Verbindungsversuch. Häufigster
+    Fall: nach einem Stromausfall startet der ESP schneller als der Router und blieb bisher für immer
+    im Setup-Portal.
+  - 15 Min. ohne MQTT-Verbindung: Neustart.
+  - Vorsorglich einmal täglich (24 h Laufzeit) oder bei unter 20 KB freiem Speicher neu starten,
+    jeweils direkt nach dem Senden, damit kein Messwert verloren geht (nicht während einer
+    MQTT-Fernkonfiguration).
+  - Bekannte Grenzen: Ist der Broker länger weg, startet jedes Gerät alle 15 Min. neu (samt
+    Update-Check bei GitHub), harmlos. Bei halboffener Verbindung können bis zu 30 s verloren gehen
+    (PubSubClient kennt nur QoS 0). Mess-Intervall max. 60 s.
+
+Kompilieren ohne IDE-Klicks (macOS, mitgeliefertes arduino-cli der Arduino IDE):
+```bash
+CLI="/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources/arduino-cli"
+"$CLI" compile --fqbn esp32:esp32:esp32 --output-dir /tmp/p1-build esp32-firmware/p1-smart-meter
+cp /tmp/p1-build/p1-smart-meter.ino.bin ~/Downloads/p1-smartmeter.bin   # diese Datei an den Release hängen
+```
 
 ## Automatisches Firmware-Update (GitHub Releases)
 

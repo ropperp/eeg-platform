@@ -42,7 +42,7 @@ server {
         proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
         proxy_set_header   X-Forwarded-Proto https;
         proxy_intercept_errors on;
-        proxy_connect_timeout 5s;
+        proxy_connect_timeout 15s;   # seit 21.12.2026, vorher 5s
     }
 }
 server {
@@ -76,6 +76,10 @@ Browser zeigt der nginx-Proxy jetzt eine eigene, zum Corporate Design passende S
   roh durch statt der eigenen Seite. `proxy_connect_timeout 5s;` sorgt dafür, dass ein komplett
   unerreichbarer Pi (nicht nur ein toter Webserver dahinter) schneller erkannt wird als mit
   nginx' Standard-Timeout.
+  **Seit 21.12.2026 15s statt 5s:** kurze Netz-Aussetzer zum Pi (3–10 s, siehe `docs/VORFAELLE.md`,
+  20.12.2026) führten mit 5s sofort zur Wartungsseite bzw. 503; mit 15s wartet nginx sie ab (TCP
+  wiederholt den Verbindungsaufbau selbst), die Seite lädt dann nur kurz langsamer. Ein ganz toter Pi
+  zeigt die Wartungsseite dafür erst nach 15s. Gilt auch für den `portal`-Block derselben Datei.
 - **Bewusst NICHT auf HTTP 404 erweitert:** die Wartungsseite fängt nur 502/503/504 ab. 404 lässt
   die App selbst über ihre eigene, echte `404.php`-Seite beantworten -- ein pauschales Abfangen
   aller 404 würde die auch überdecken.

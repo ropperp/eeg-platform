@@ -33,7 +33,7 @@ import time
 import urllib.parse
 import urllib.request
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import paho.mqtt.client as mqtt
@@ -250,7 +250,26 @@ def update_status(community_id: str, metering_point_id: str, payload: dict, zaeh
             log.error("Konnte Benachrichtigung für SSID-Wechsel nicht schreiben: %s", e)
 
 
-def insert_measurement(community_id: str, metering_point_id: str, mp_type: str, payload: dict) -> None:
+def expand_live_payload(payload: dict, now: datetime) -> list[tuple[datetime, dict]]:
+    """Live-Nachricht in einzelne Messwerte zerlegen. Firmware ab 1.4.0 sendet gebündelt
+    {"znr":…,"s":[[alter_s,pp,pm,ep,em],…]} (alter_s = Sekunden vor dem Senden), ältere Firmware
+    einen einzelnen Wert {"pp":…,"pm":…,"ep":…,"em":…,"znr":…} ohne Zeitangabe (= jetzt).
+    Kaputte Einträge werden übersprungen."""
+    if "s" not in payload:
+        return [(now, payload)]
+    out = []
+    for row in payload.get("s") or []:
+        if not isinstance(row, list) or len(row) != 5 or not all(isinstance(v, int) for v in row):
+            continue
+        age, pp, pm, ep, em = row
+        if not 0 <= age <= 86_400:
+            continue
+        out.append((now - timedelta(seconds=age), {"pp": pp, "pm": pm, "ep": ep, "em": em, "znr": payload.get("znr")}))
+    return out
+
+
+def insert_measurement(community_id: str, metering_point_id: str, mp_type: str, payload: dict,
+                       ts: datetime | None = None) -> None:
     """Schreibt eine Messzeile für EINEN Zählpunkt. Eine ESP-Nachricht liefert immer beide
     Richtungen zusammen (pp/ep = Bezug, pm/em = Einspeisung) -- teilt sie sich ein physischer
     Zähler mit einem Prosumer-Zählpunktpaar (unterschiedliche Zählpunktnummern, gleiche
@@ -296,7 +315,7 @@ def insert_measurement(community_id: str, metering_point_id: str, mp_type: str, 
     # Nicht mehr einzeln schreiben (je Nachricht eine eigene Transaktion), sondern sammeln -- der
     # Puffer schreibt höchstens einmal pro Sekunde alle Zeilen in EINER Transaktion, siehe
     # measurement_buffer.py (16.11.2026).
-    measurement_buffer.add(community_id, metering_point_id, pp, pm, ep, em, payload.get("znr"))
+    measurement_buffer.add(community_id, metering_point_id, pp, pm, ep, em, payload.get("znr"), ts)
 
 
 def notify_unknown_meter(community_id: str, zaehlernummer: str) -> None:
@@ -427,17 +446,18 @@ def on_message(client, userdata, msg: mqtt.MQTTMessage) -> None:
         log.debug("Status aktualisiert: %s → %s (%d Zählpunkt(e))", msg.topic, payload.get("status"), len(metering_points))
         return
 
-    # Plausibilitätsprüfung (aus ESP32-Doku: > 100.000 W ist Fehler)
-    if payload.get("pp", 0) > 100_000 or payload.get("pm", 0) > 100_000:
-        log.warning("Unplausibler Messwert auf %s: %s", msg.topic, payload)
-        return
-
-    for mp in metering_points:
-        try:
-            insert_measurement(community_id, mp["id"], mp["type"], payload)
-        except Exception as e:
-            log.error("DB-Fehler bei %s (Zählpunkt %s): %s", msg.topic, mp["id"], e)
-    log.debug("Gespeichert: %s → %s W Bezug (%d Zählpunkt(e))", msg.topic, payload.get("pp"), len(metering_points))
+    samples = expand_live_payload(payload, datetime.now(timezone.utc))
+    for ts, sample in samples:
+        # Plausibilitätsprüfung (aus ESP32-Doku: > 100.000 W ist Fehler)
+        if sample.get("pp", 0) > 100_000 or sample.get("pm", 0) > 100_000:
+            log.warning("Unplausibler Messwert auf %s: %s", msg.topic, sample)
+            continue
+        for mp in metering_points:
+            try:
+                insert_measurement(community_id, mp["id"], mp["type"], sample, ts)
+            except Exception as e:
+                log.error("DB-Fehler bei %s (Zählpunkt %s): %s", msg.topic, mp["id"], e)
+    log.debug("Gespeichert: %s → %d Messwert(e) (%d Zählpunkt(e))", msg.topic, len(samples), len(metering_points))
 
 
 def on_connect(client, userdata, flags, rc, properties=None) -> None:

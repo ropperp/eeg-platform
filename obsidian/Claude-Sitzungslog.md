@@ -13,6 +13,7 @@ Einträge aus Cowork/Claude Chat liegen zusätzlich im Obsidian-Vault unter
 **Verbesserter Prompt:** „Das Monitoring meldet mehrmals täglich backend_down (503 vom nginx-Proxy). Finde mit Messungen am Pi (ohne sudo) und am Mac heraus, ob Pi, Container oder Netzwerk die Ursache sind, prüfe den Switch-Port in UniFi und dokumentiere Befund und Fix in docs/VORFAELLE.md.“
 **Ergebnis:** Pi und Container sind gesund; in Phasen empfängt der Pi alle ~5 Min. für 3–10 s keine Pakete (Switch-Port und Netzwerkchip fehlerfrei, EEE ausgeschlossen), Ursache noch offen, nächster Test Port-/Kabeltausch. 03:00-Neustart abgeschaltet; mosquitto-Log (3,6 GB, nie rotiert) auf das rotierte Docker-Log umgestellt. Doku in VORFAELLE, BETRIEBSHANDBUCH, INFRASTRUKTUR_PFADE.
 **Fehler/Lehre:** `pkill -f` in einem ssh-Befehl beendet die eigene Sitzung, wenn das Muster in der Befehlszeile steht.
+**Nachtrag (21.12.):** ESP-Firmware 1.4.0 (gebündeltes Senden, Selbstheilung) mit arduino-cli der IDE kompiliert, mqtt-subscriber nimmt beide Formate an (Test `tests/python/test_live_payload.py`), Review durch code-reviewer eingearbeitet (vorsorglicher Neustart nicht während MQTT-Fernkonfiguration). Proxy-Timeout 15 s und doppelte keycloak_sync-Cronzeile als Befehle im BETRIEBSHANDBUCH.
 
 ## 2026-12-19 16:30 — Claude Code — Claude Opus 5.5 (claude-opus-5-5)
 **Auftrag:** Nach einer Redesign-Anleitung ein modernes, nicht nach KI aussehendes Design „Sand + Logo-Grün“ als zusätzliches Plattform-Design umsetzen, Design-Regeln festhalten und mit Sub-Agenten (Design- und Code-Prüfer) prüfen lassen.

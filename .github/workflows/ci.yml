@@ -132,6 +132,7 @@ jobs:
         run: |
           pip install -q -r mqtt-subscriber/requirements.txt
           python tests/python/test_measurement_buffer.py
+          python tests/python/test_live_payload.py
           pip install -q -r eda-parser/requirements.txt
           python tests/python/test_eda_worker.py
 
