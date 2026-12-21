@@ -161,6 +161,9 @@ def encrypt_secret(plain: str) -> str:
     """AES-256-CBC mit zufälligem IV, kompatibel zu encryptSecret()/decryptSecret() in
     webapp/src/functions.php (gleicher Schlüssel: sha256(APP_SECRET), IV dem Ciphertext
     vorangestellt, beides base64) -- fürs ESP-WLAN-Passwort, siehe docs/ESP_IDEEN.md Punkt 1."""
+    if not APP_SECRET:
+        # Ohne Secret wäre der Schlüssel sha256("") und für jeden berechenbar: lieber nicht speichern.
+        raise RuntimeError("APP_SECRET fehlt -- WLAN-Passwort wird nicht gespeichert")
     key = hashlib.sha256(APP_SECRET.encode()).digest()
     iv = os.urandom(16)
     cipher = AES.new(key, AES.MODE_CBC, iv)
@@ -211,7 +214,7 @@ def update_status(community_id: str, metering_point_id: str, payload: dict, zaeh
                 row = cur.fetchone()
                 old_ssid = row[0] if row else None
 
-            if payload.get("wifi_password"):
+            if payload.get("wifi_password") and APP_SECRET:  # ohne Secret Passwort nicht speichern, Status trotzdem
                 cur.execute(
                     f"""
                     UPDATE metering_points
@@ -417,7 +420,7 @@ def on_message(client, userdata, msg: mqtt.MQTTMessage) -> None:
     try:
         payload = json.loads(msg.payload.decode())
     except json.JSONDecodeError:
-        log.warning("Ungültiges JSON auf Topic %s: %s", msg.topic, msg.payload)
+        log.warning("Ungültiges JSON auf Topic %s (%d Byte)", msg.topic, len(msg.payload))  # Inhalt nicht loggen: kann das WLAN-Passwort enthalten
         return
 
     community_id = get_community_id(community_slug)
