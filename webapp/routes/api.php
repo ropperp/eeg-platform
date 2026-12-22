@@ -1185,7 +1185,15 @@ $router->post('/api/v1/profile', function () {
         echo json_encode(['error' => 'Ungültige E-Mail-Adresse.']);
         return;
     }
-    DB::execute('UPDATE users SET email=?, first_name=?, last_name=? WHERE id=?', [$email, $firstName, $lastName, $ctx['user_id']]);
+    // Login-E-Mail nur mit Bestätigungscode ändern (wie im Portal) -- sonst reicht ein gestohlener
+    // Token, um die Adresse umzustellen und das Konto per Passwort-Reset zu übernehmen.
+    $current = DB::fetchOne('SELECT email FROM users WHERE id = ?', [$ctx['user_id']]);
+    if (!$current || strcasecmp((string)$current['email'], $email) !== 0) {
+        http_response_code(409);
+        echo json_encode(['error' => 'Die E-Mail-Adresse lässt sich nur im Portal mit Bestätigungscode ändern.']);
+        return;
+    }
+    DB::execute('UPDATE users SET first_name=?, last_name=? WHERE id=?', [$firstName, $lastName, $ctx['user_id']]);
     echo json_encode(['status' => 'ok']);
 });
 

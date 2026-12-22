@@ -261,7 +261,7 @@ brauchen `Content-Type: application/json`; Datei-Uploads brauchen `multipart/for
 | Methode | Pfad | Zweck |
 |---|---|---|
 | GET | `/api/v1/profile` | Eigenes Profil (E-Mail, Name, 2FA-Status, Foto-Status) |
-| POST | `/api/v1/profile` | Profil bearbeiten (`email`, `first_name`, `last_name`) |
+| POST | `/api/v1/profile` | Profil bearbeiten (`first_name`, `last_name`; `email` muss der aktuellen entsprechen, Änderung nur im Portal mit Code → sonst 409) |
 | POST | `/api/v1/profile/photo` | Profilbild setzen (**multipart**, Feld `photo`) |
 | POST | `/api/v1/password` | Passwort ändern (`current_password`, `new_password`, `confirm_password`) |
 | GET | `/api/v1/2fa/setup` | 2FA-Einrichtung starten (Secret + otpauth-URI + Setup-Ticket) |

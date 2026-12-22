@@ -231,7 +231,7 @@ services:
       DB_NAME: ${DB_NAME}
       # Für die Verschlüsselung des ESP-WLAN-Passworts (eeg/+/meter/+/status), gleicher
       # Schlüssel wie encryptSecret()/decryptSecret() in webapp/src/functions.php.
-      APP_SECRET: ${APP_SECRET}
+      APP_SECRET: ${APP_SECRET:?APP_SECRET fehlt in .env}
       # Standort für die Wetterdaten der Messe-Demo (simulierte PV-Einspeisung, siehe main.py).
       # Leer = Feldkirchen in Kärnten.
       MESSE_DEMO_LAT: ${MESSE_DEMO_LAT:-}
@@ -321,8 +321,8 @@ services:
       # (login-Fehlversuche, siehe RateLimiter.php) genutzt.
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
       LATEX_SERVICE_URL: http://latex-service:3210
-      LATEX_API_KEY: ${LATEX_API_KEY}
-      APP_SECRET: ${APP_SECRET}
+      LATEX_API_KEY: ${LATEX_API_KEY:?LATEX_API_KEY fehlt in .env}
+      APP_SECRET: ${APP_SECRET:?APP_SECRET fehlt in .env}
       SMTP_HOST: ${SMTP_HOST}
       SMTP_USER: ${SMTP_USER}
       SMTP_PASSWORD: ${SMTP_PASSWORD}
@@ -463,7 +463,7 @@ services:
       - /tmp
     environment:
       DOMAIN: ${DOMAIN}
-      APP_SECRET: ${APP_SECRET}
+      APP_SECRET: ${APP_SECRET:?APP_SECRET fehlt in .env}
       DB_HOST: timescaledb
       DB_PORT: 5432
       DB_NAME: ${DB_NAME}
@@ -503,7 +503,7 @@ services:
     logging: *default-logging
     <<: *base-hardening
     environment:
-      API_KEY: ${LATEX_API_KEY}
+      API_KEY: ${LATEX_API_KEY:?LATEX_API_KEY fehlt in .env}
       SMTP_HOST: ${SMTP_HOST}
       SMTP_USER: ${SMTP_USER}
       SMTP_PASSWORD: ${SMTP_PASSWORD}
