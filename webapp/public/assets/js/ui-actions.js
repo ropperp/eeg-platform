@@ -18,6 +18,7 @@
  *   data-autosubmit                      Formular bei Änderung absenden
  *   data-toggle-target="id" data-toggle-when="wert"   Element einblenden, wenn Auswahl == wert
  *   data-file-label="id"                 gewählten Dateinamen in Element schreiben
+ *   data-allow-resubmit                  Formular darf sofort erneut abgeschickt werden (sonst Doppeltipp-Sperre)
  *
  * Die Zuhörer hängen in der Capture-Phase am document: so greift event.stopPropagation() in einer Funktion
  * (z. B. Profilmenü) wie früher, bevor ein "Klick daneben schließt"-Zuhörer läuft.
@@ -100,4 +101,18 @@
       if (l) l.textContent = (el.files && el.files[0] && el.files[0].name) || '';
     }
   }, true);
+
+  // Doppeltipp-Sperre: ein POST-Formular geht nur einmal raus. Bubble-Phase, damit Prüfungen anderer
+  // Handler (preventDefault) vorher greifen. Nach 10 s bzw. beim Zurück-Navigieren wieder frei
+  // (Formulare mit Datei-Download verlassen die Seite nicht).
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (e.defaultPrevented || !f || (f.method || '').toLowerCase() !== 'post' || f.target || f.hasAttribute('data-allow-resubmit')) return;
+    if (f.dataset.submitting) { e.preventDefault(); return; }
+    f.dataset.submitting = '1';
+    setTimeout(function () { delete f.dataset.submitting; }, 10000);
+  });
+  window.addEventListener('pageshow', function () {
+    document.querySelectorAll('form[data-submitting]').forEach(function (f) { delete f.dataset.submitting; });
+  });
 })();

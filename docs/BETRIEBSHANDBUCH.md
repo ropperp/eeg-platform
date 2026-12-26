@@ -1742,3 +1742,18 @@ docker compose up -d --build
 > grep -n proxy_connect_timeout /etc/nginx/sites-available/70_stromfueralle.conf   # zeigt 15s
 > ```
 > Rückfall: `sudo cp /etc/nginx/sites-available/70_stromfueralle.conf.bak-20261221 /etc/nginx/sites-available/70_stromfueralle.conf && sudo nginx -t && sudo systemctl reload nginx`.
+
+> **Einmalig nach dem Update vom 26.12.2026 -- Firma/UID im Online-Beitritt** (Migration `migrate_20261226.sql`).
+> ```bash
+> cd /opt/eeg-platform
+> # 1. Neuen Stand holen und Migration einspielen (nur zwei neue Spalten, idempotent)
+> git pull origin main && docker compose exec -T timescaledb psql -U eeg -d eeg_platform < database/migrate_20261226.sql
+> # 2. Webapp neu bauen
+> docker compose up -d --build webapp
+> # 3. Erfolg prüfen: "healthy", Beitrittsformular zeigt die Felder Firma und UID-Nummer
+> docker compose ps webapp
+> ```
+> Rückfall: `git revert <commit>` und Schritt 2 (die zwei Spalten können bleiben, sie stören nicht).
+> Hinweis: Bestehende Firmenmitglieder mit UID-Nummer werden ab jetzt nicht mehr per Lastschrift eingezogen,
+> sondern bekommen die Überweisungsbitte auf der Rechnung -- vor dem nächsten Abrechnungslauf kurz die
+> Mitgliederliste prüfen, ob die UID-Nummern stimmen.

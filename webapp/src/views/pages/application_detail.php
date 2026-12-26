@@ -69,6 +69,10 @@ ob_start();
 
   <div class="card">
     <h3 style="margin-bottom:1rem">Bankverbindung</h3>
+    <?php if (!empty($a['uid_number'])): ?>
+      <p class="alert alert-warning" style="font-size:.85rem">Firmenmitglied <?= htmlspecialchars(trim(($a['company_name'] ?? '') . ' (UID ' . $a['uid_number'] . ')')) ?>:
+        Zahlung per Überweisung auf Rechnung, kein SEPA-Lastschriftmandat.</p>
+    <?php endif; ?>
     <table>
       <tr><th>IBAN</th><td><?= htmlspecialchars($a['iban'] ?? '—') ?></td></tr>
       <tr><th>BIC</th><td><?= htmlspecialchars($a['bic'] ?? '—') ?></td></tr>

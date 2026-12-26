@@ -20,6 +20,20 @@ getesteter Stand deployen oder dorthin zurückrollen (siehe „Bestimmte Version
 
 Änderungen, die noch keinem Versions-Tag zugeordnet sind, sammeln sich hier.
 
+### Neu
+- Online-Beitritt: Felder **Firma** und **UID-Nummer**. Mit UID-Nummer gilt der Antrag als Firmenmitglied:
+  SEPA-Mandat und dessen Unterschrift entfallen, ein Hinweis erklärt die Zahlung per Überweisung auf Rechnung,
+  die IBAN ist nur noch bei Einspeisung (Auszahlung der Vergütung) Pflicht. Firma/UID werden bei der Freigabe
+  übernommen. Mitglieder mit UID bekommen keine Mandatsreferenz und fallen aus Sammellastschrift und
+  SEPA-Vorabinfo heraus; die Rechnung zeigt die Überweisungsbitte (auch für bestehende Firmenmitglieder).
+
+### Behoben
+- Doppeltes Absenden: POST-Formulare gehen nur einmal raus (Sperre in `ui-actions.js`), ein doppelt
+  abgeschickter Beitrittsantrag (gleiche E-Mail, 10 Minuten) wird nicht zweimal angelegt.
+- Beitritt: E-Mail-Format wird am Server geprüft, Eingaben sind am Server auf 200 Zeichen begrenzt.
+- Passwörter nur aus Leerzeichen werden abgelehnt (`passwordPolicyError()`).
+- Emoji in Namen erzeugen keine LaTeX-Fehler mehr im PDF (`texEscape()` lässt sie weg).
+
 ## [0.12.0] – 2026-12-21
 
 ### ESP und Stabilität (20./21.12.2026)

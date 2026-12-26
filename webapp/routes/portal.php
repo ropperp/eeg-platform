@@ -357,8 +357,8 @@ $router->post('/portal/reset-password', function () {
         require ROOT . '/src/views/pages/reset_password.php';
         return;
     }
-    if (strlen($password) < 8) {
-        $error = 'Das Passwort muss mindestens 8 Zeichen haben.';
+    if ($pwError = passwordPolicyError($password)) {
+        $error = $pwError;
         require ROOT . '/src/views/pages/reset_password.php';
         return;
     }
@@ -546,7 +546,8 @@ function loadInvoiceForPdf(string $invoiceId): ?array
         'SELECT i.*, m.first_name, m.last_name, m.address, m.zip, m.city, m.invoice_uid,
                 m.salutation, m.titel_vor, m.titel_nach, m.company_name, m.invoice_name,
                 m.member_since,
-                m.kundennummer, m.mandatsreferenz, m.member_iban,
+                -- Firmenmitglieder (UID) zahlen per Überweisung: Mandat zählt dort nie (memberNeedsSepaMandate()).
+                m.kundennummer, CASE WHEN COALESCE(length(trim(m.invoice_uid)), 0) = 0 THEN m.mandatsreferenz END AS mandatsreferenz, m.member_iban,
                 m.community_id AS member_community_id, m.user_id AS member_user_id,
                 br.quartal, br.period_from, br.period_to, br.status AS run_status, br.released_at,
                 c.name AS eeg_name, c.address AS eeg_address, c.iban AS eeg_iban, c.bic AS eeg_bic,
@@ -1746,7 +1747,7 @@ $router->post('/portal/members/:id/edit', function ($params) {
 
     // Mandatsreferenz erstmalig vergeben, sobald erstmals eine IBAN hinterlegt wird — danach unveränderlich
     $mandatsreferenz = $member['mandatsreferenz'];
-    if ($iban !== '' && empty($mandatsreferenz)) {
+    if (memberNeedsSepaMandate($iban, $_POST['invoice_uid'] ?? null) && empty($mandatsreferenz)) {
         $mandatsreferenz = 'S00000F' . date('Y') . 'A' . $member['kundennummer'];
     }
 
@@ -2425,6 +2426,12 @@ function bezugsvereinbarungVars(array $member, array $community, ?array $tariff,
         'MITGLIED_UID_ZEILE'        => $member['invoice_uid'] ? 'UID-Nr.: ' . $member['invoice_uid'] : '',
         'MITGLIED_SEPA_MANDATSREFERENZ' => $member['mandatsreferenz'] ?? '--',
         'MITGLIED_IBAN'             => $member['member_iban'] ?? '--',
+        // Firmen (UID) zahlen per Überweisung, Privatmitglieder per SEPA-Mandat (Wortlaut unverändert).
+        'RAW_ZAHLUNGSWEISE_ABSATZ'  => !empty($member['invoice_uid'])
+            ? 'Der teilnehmende Netzbenutzer zahlt den jeweils fälligen Energiebezugspreis sowie den Mitgliedsbeitrag gemäß Punkt 3 per Überweisung innerhalb der auf der Rechnung angegebenen Frist; ein SEPA-Lastschriftmandat wird nicht erteilt.'
+            : 'Der teilnehmende Netzbenutzer erteilt der EEG mit Unterfertigung dieser Vereinbarung ein SEPA-Lastschriftmandat (Mandatsreferenz \\textbf{'
+                . texEscape($member['mandatsreferenz'] ?? '--') . '}) und ermächtigt die EEG, den jeweils fälligen Energiebezugspreis sowie den Mitgliedsbeitrag gemäß Punkt 3 im Wege des SEPA-Lastschriftverfahrens von dem Konto mit der IBAN \\textbf{'
+                . texEscape($member['member_iban'] ?? '--') . '} einzuziehen.',
         'BEZUG_TARIF'               => $tariff ? number_format((float)$tariff['bezug_ct_kwh'], 4, ',', '.') : '--',
         'MITGLIEDSBEITRAG'          => $tariff ? number_format((float)$tariff['mitgliedsbeitrag_eur'], 2, ',', '.') : '--',
         'TARIF_GUELTIG_AB'          => $tariff ? date('d.m.Y', strtotime($tariff['valid_from'])) : '--',
@@ -3256,8 +3263,8 @@ $router->post('/portal/password', function () {
 
     if (!password_verify($current, $user['password_hash'])) {
         $error = 'Aktuelles Passwort ist falsch.';
-    } elseif (strlen($new) < 8) {
-        $error = 'Das neue Passwort muss mindestens 8 Zeichen lang sein.';
+    } elseif ($pwError = passwordPolicyError($new)) {
+        $error = $pwError;
     } elseif ($new !== $confirm) {
         $error = 'Die Passwörter stimmen nicht überein.';
     } elseif (isPasswordBreached($new)) {
@@ -3494,7 +3501,7 @@ $router->get('/portal/billing/invoices', function () {
     DB::setCommunity($communityId);
     $invoices = DB::fetchAll(
         'SELECT i.*, br.quartal, br.status AS run_status, m.kundennummer, m.first_name, m.last_name,
-                m.company_name, m.email, m.member_iban, m.mandatsreferenz, m.is_demo,
+                m.company_name, m.email, m.member_iban, CASE WHEN COALESCE(length(trim(m.invoice_uid)), 0) = 0 THEN m.mandatsreferenz END AS mandatsreferenz, m.is_demo,
                 tx.tax_model AS eeg_tax_model, tx.tax_rate_percent AS eeg_tax_rate
          FROM invoices i
          JOIN billing_runs br ON br.id = i.billing_run_id
@@ -3950,7 +3957,7 @@ function sepaCollectionData(string $communityId, string $runId): array
         "SELECT i.rechnungsnummer, i.saldo_eur, br.quartal,
                 m.first_name, m.last_name, m.company_name, m.member_iban, m.member_bic,
                 m.address, m.zip, m.city,
-                m.mandatsreferenz,
+                CASE WHEN COALESCE(length(trim(m.invoice_uid)), 0) = 0 THEN m.mandatsreferenz END AS mandatsreferenz,
                 -- mandat_unterschrift_datum (siehe migrate_20261018.sql) hat Vorrang -- das
                 -- einzige Feld mit einem echten Formular/Schreibpfad dafür. sepa_mandate_date
                 -- bleibt als zweiter Fallback bestehen (seit migrate_20260808.sql vorhanden,
@@ -4109,7 +4116,7 @@ function sendSepaPrenotifications(string $communityId, string $runId): int
     $rows = DB::fetchAll(
         "SELECT i.id, i.rechnungsnummer, i.saldo_eur, br.quartal, br.period_from,
                 m.first_name, m.last_name, m.company_name, m.salutation, m.titel_vor,
-                m.email_anrede_mode, m.email, m.mandatsreferenz, m.member_iban
+                m.email_anrede_mode, m.email, CASE WHEN COALESCE(length(trim(m.invoice_uid)), 0) = 0 THEN m.mandatsreferenz END AS mandatsreferenz, m.member_iban
            FROM invoices i
            JOIN billing_runs br ON br.id = i.billing_run_id
            JOIN members m ON m.id = i.member_id
@@ -4680,7 +4687,7 @@ $router->get('/portal/applications/:id/formular', function ($params) {
     $consentBlock = onlineBeitrittConsentLatex($a, $community);
     $consentVersionA = $consentBlock['version'];
     $sepaAssets = [];
-    if (trim($a['iban'] ?? '') !== '') {
+    if (memberNeedsSepaMandate($a['iban'] ?? '', $a['uid_number'] ?? null)) {
         $sepaSigBox = '';
         if (!empty($a['sepa_signature_image'])) {
             $sepaAssets['sepa_unterschrift.png'] = $a['sepa_signature_image'];
@@ -4709,7 +4716,11 @@ $router->get('/portal/applications/:id/formular', function ($params) {
     } else {
         $sepaBlock =
             '\\begin{tcolorbox}[colback=egreenlight, colframe=egreen, boxrule=0.6pt, arc=2pt, left=7pt, right=7pt, top=4pt, bottom=4pt]' . "\n"
-            . '\\small Es wurde keine SEPA-Lastschrift vereinbart (keine IBAN angegeben).' . "\n"
+            . (!empty($a['uid_number'])
+                ? '\\small Firmenmitglied ' . texEscape(trim(($a['company_name'] ?? '') . ' (UID ' . $a['uid_number'] . ')'))
+                    . ': Zahlung per Überweisung auf Rechnung, kein SEPA-Lastschriftmandat.'
+                    . (trim($a['iban'] ?? '') !== '' ? ' Konto für Gutschriften: IBAN ' . texEscape($a['iban']) . '.' : '')
+                : '\\small Es wurde keine SEPA-Lastschrift vereinbart (keine IBAN angegeben).') . "\n"
             . '\\end{tcolorbox}';
     }
 
@@ -4773,6 +4784,7 @@ $router->post('/portal/applications/:id/approve', function ($params) {
         'speicher_status' => $application['speicher_status'], 'speicher_kwh' => $application['speicher_kwh'],
         'andere_eeg' => in_array($application['andere_eeg'], [true, 't', '1', 1], true), 'andere_eeg_name' => $application['andere_eeg_name'],
         'member_iban' => $application['iban'], 'member_bic' => $application['bic'],
+        'company_name' => $application['company_name'] ?? null, 'invoice_uid' => $application['uid_number'] ?? null,
         'kontoinhaber' => $application['kontoinhaber'], 'konto_adresse' => $application['konto_adresse'],
         'member_since' => date('Y-m-d'),
         'email_anrede_mode' => $_POST['email_anrede_mode'] ?? 'auto',

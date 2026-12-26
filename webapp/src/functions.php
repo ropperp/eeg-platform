@@ -464,6 +464,7 @@ function demoMaskApplication(?array $row, bool $isDemo): ?array
     foreach ([
         'last_name', 'email', 'address', 'city', 'kontoinhaber', 'konto_adresse',
         'andere_eeg_name', 'iban', 'bic', 'bezug_zaehlpunkt', 'einspeisung_zaehlpunkt', 'signer_ip',
+        'company_name', 'uid_number',
     ] as $f) {
         if (array_key_exists($f, $row) && $row[$f] !== null && $row[$f] !== '') {
             $row[$f] = demoMaskFull((string)$row[$f]);
@@ -697,8 +698,45 @@ function normalizeP1Key(?string $key): ?string
     return preg_match('/^[0-9A-F]{32}$/', $k) ? $k : null;
 }
 
+/** Fehlermeldung für ein neues Passwort, null wenn es die Grundregeln erfüllt. */
+function passwordPolicyError(string $password): ?string
+{
+    if (strlen($password) < 8) {
+        return 'Das Passwort muss mindestens 8 Zeichen haben.';
+    }
+    if (trim($password) === '') {
+        return 'Das Passwort darf nicht nur aus Leerzeichen bestehen.';
+    }
+    return null;
+}
+
+/** UID-Nummer ohne Leerzeichen/Punkte in Großbuchstaben, '' wenn leer. */
+function normalizeUid(string $uid): string
+{
+    return strtoupper((string)preg_replace('/[\s.\-]/', '', $uid));
+}
+
+/** EU-UID-Format grob: Ländercode + 2–12 Zeichen (AT: ATU + 8 Ziffern). */
+function validateUid(string $uid): bool
+{
+    return str_starts_with($uid, 'AT')
+        ? (bool)preg_match('/^ATU\d{8}$/', $uid)
+        : (bool)preg_match('/^[A-Z]{2}[A-Z0-9]{2,12}$/', $uid);
+}
+
+/**
+ * SEPA-Lastschrift nur mit IBAN und nur für Nicht-Firmen: Mitglieder mit UID-Nummer zahlen per
+ * Überweisung auf Rechnung (unser Lastschrift-Vertrag gilt nicht für Firmenkonten).
+ */
+function memberNeedsSepaMandate(string $iban, ?string $uid): bool
+{
+    return trim($iban) !== '' && trim((string)$uid) === '';
+}
+
 function texEscape(string $s): string
 {
+    // Emoji kennt pdflatex nicht ("Unicode character not set up") -- weglassen statt Fehler im PDF.
+    $s = (string)preg_replace('/[\x{10000}-\x{10FFFF}\x{2600}-\x{27BF}\x{FE00}-\x{FE0F}\x{200D}]/u', '', $s);
     return strtr($s, [
         '\\' => '\\textbackslash{}',
         '&'  => '\\&',

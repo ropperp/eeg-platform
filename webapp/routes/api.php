@@ -1240,9 +1240,9 @@ $router->post('/api/v1/password', function () {
         echo json_encode(['error' => 'Aktuelles Passwort ist falsch.']);
         return;
     }
-    if (strlen($new) < 8) {
+    if ($pwError = passwordPolicyError($new)) {
         http_response_code(400);
-        echo json_encode(['error' => 'Das neue Passwort muss mindestens 8 Zeichen lang sein.']);
+        echo json_encode(['error' => $pwError]);
         return;
     }
     if ($new !== $confirm) {
@@ -1666,7 +1666,7 @@ $router->post('/api/v1/manager/members/:id', function ($params) {
     }
 
     $mandatsreferenz = $member['mandatsreferenz'];
-    if ($iban !== '' && empty($mandatsreferenz)) {
+    if (memberNeedsSepaMandate($iban, $body['invoice_uid'] ?? null) && empty($mandatsreferenz)) {
         $mandatsreferenz = 'S00000F' . date('Y') . 'A' . $member['kundennummer'];
     }
 

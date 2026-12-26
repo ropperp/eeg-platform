@@ -49,3 +49,9 @@ test('hashResetToken: 64 Hex-Zeichen, deterministisch, nicht der Token selbst', 
     assertTrue($h !== $t);
     assertTrue(hashResetToken($t) !== hashResetToken($t . 'x'));
 });
+
+test('passwordPolicyError: zu kurz und nur Leerzeichen abgelehnt, normales Passwort ok', function () {
+    assertTrue(passwordPolicyError('kurz') !== null);
+    assertTrue(passwordPolicyError(str_repeat(' ', 12)) !== null);
+    assertSame(null, passwordPolicyError('lang genug 1'));
+});

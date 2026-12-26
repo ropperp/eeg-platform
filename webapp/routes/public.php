@@ -489,6 +489,28 @@ $router->post('/:communityid/beitreten/formular', function ($params) {
             return;
         }
     }
+    if (!filter_var(trim($_POST['email']), FILTER_VALIDATE_EMAIL)) {
+        $error = 'Bitte eine gültige E-Mail-Adresse angeben.';
+        require ROOT . '/src/views/pages/beitreten_formular.php';
+        return;
+    }
+    // Öffentliches Formular: Längen am Server begrenzen (maxlength im Browser lässt sich umgehen),
+    // sonst landet ein Romantext in der DB und zerlegt das Vertrags-PDF. Unterschriften sind Bilddaten.
+    foreach ($_POST as $field => $value) {
+        if (is_string($value) && !str_ends_with($field, 'signature_image') && mb_strlen($value) > 200) {
+            $error = 'Eine Eingabe ist zu lang (höchstens 200 Zeichen pro Feld).';
+            require ROOT . '/src/views/pages/beitreten_formular.php';
+            return;
+        }
+    }
+    // Mit UID-Nummer = Firmenmitglied: kein SEPA-Mandat, Zahlung per Überweisung auf Rechnung.
+    $uid = normalizeUid($_POST['uid_number'] ?? '');
+    $isCompany = $uid !== '';
+    if ($isCompany && !validateUid($uid)) {
+        $error = 'Die UID-Nummer ist ungültig (österreichisches Format: ATU und 8 Ziffern).';
+        require ROOT . '/src/views/pages/beitreten_formular.php';
+        return;
+    }
 
     $consentFields = [
         'zustimmung_mitgliedschaft', 'zustimmung_vollmacht', 'zustimmung_widerrufsfrist',
@@ -540,12 +562,15 @@ $router->post('/:communityid/beitreten/formular', function ($params) {
     // es leer. Der SEPA-Mandatstext fällt bei leerem Feld auf first_name/last_name zurück (siehe
     // 'Kontoinhaber:in: ' . texEscape($a['kontoinhaber'] ?: ...) in renderContractPdf()).
     $iban = trim($_POST['member_iban'] ?? '');
-    if ($iban === '') {
+    // Firmen ohne Einspeisung zahlen per Überweisung -- dann braucht es keine Bankverbindung.
+    if ($iban === '' && $isCompany && empty($_POST['einspeisung_gewuenscht'])) {
+        // ok
+    } elseif ($iban === '') {
         $error = 'Bitte eine IBAN angeben -- ohne Bankverbindung können weder Einspeisevergütungen ausbezahlt noch Rechnungsbeträge per SEPA-Lastschrift eingezogen werden.';
         require ROOT . '/src/views/pages/beitreten_formular.php';
         return;
     }
-    if (!validateIban($iban)) {
+    if ($iban !== '' && !validateIban($iban)) {
         $error = 'Die eingegebene IBAN ist ungültig (Prüfsumme stimmt nicht).';
         require ROOT . '/src/views/pages/beitreten_formular.php';
         return;
@@ -588,11 +613,24 @@ $router->post('/:communityid/beitreten/formular', function ($params) {
         require ROOT . '/src/views/pages/beitreten_formular.php';
         return;
     }
-    $sepaSignature = $_POST['sepa_signature_image'] ?? '';
-    if (!str_starts_with($sepaSignature, 'data:image/png;base64,')) {
+    $sepaSignature = $isCompany ? null : ($_POST['sepa_signature_image'] ?? '');
+    if (!$isCompany && !str_starts_with($sepaSignature, 'data:image/png;base64,')) {
         $error = 'Bitte unterschreiben Sie zusätzlich das SEPA-Lastschriftmandat.';
         require ROOT . '/src/views/pages/beitreten_formular.php';
         return;
+    }
+
+    // Doppelt abgeschickt (Doppeltipp, Zurück + erneut senden): ein gleicher offener Antrag der letzten
+    // 10 Minuten zählt als schon eingegangen. Korrigierte Angaben (Name, IBAN, UID) gelten als neuer Antrag.
+    $email = strtolower(trim($_POST['email']));
+    if (DB::fetchOne(
+        "SELECT id FROM membership_applications WHERE community_id = ? AND email = ? AND status = 'pending'
+           AND created_at > now() - interval '10 minutes'
+           AND first_name = ? AND last_name = ? AND iban IS NOT DISTINCT FROM ? AND uid_number IS NOT DISTINCT FROM ?",
+        [$communityId, $email, trim($_POST['first_name']), trim($_POST['last_name']), $iban ?: null, $uid ?: null]
+    )) {
+        header('Location: /' . strtolower($community['marktpartner_id']) . '/beitreten/danke');
+        exit;
     }
 
     DB::execute(
@@ -605,8 +643,9 @@ $router->post('/:communityid/beitreten/formular', function ($params) {
             iban, bic, kontoinhaber, konto_adresse,
             zustimmung_mitgliedschaft, zustimmung_vollmacht, zustimmung_widerrufsfrist,
             zustimmung_email_kommunikation, zustimmung_datenschutz, zustimmung_agb, consent_version,
-            signature_image, signed_at, signer_ip, sepa_signature_image, sepa_signed_at
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now(), ?, ?, now())',
+            signature_image, signed_at, signer_ip, sepa_signature_image, sepa_signed_at,
+            company_name, uid_number
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now(), ?, ?, ' . ($isCompany ? 'NULL' : 'now()') . ', ?, ?)',
         [
             $communityId,
             $_POST['salutation'] ?? null,
@@ -619,7 +658,7 @@ $router->post('/:communityid/beitreten/formular', function ($params) {
             trim($_POST['zip']),
             trim($_POST['city']),
             trim($_POST['phone'] ?? '') ?: null,
-            strtolower(trim($_POST['email'])),
+            $email,
             trim($_POST['stromlieferant'] ?? '') ?: null,
             isset($_POST['bezug_gewuenscht']) ? 'true' : 'false',
             $bezugZaehlpunkt ?: null,
@@ -632,7 +671,7 @@ $router->post('/:communityid/beitreten/formular', function ($params) {
             ($_POST['speicher_kwh'] ?? '') !== '' ? (float)str_replace(',', '.', $_POST['speicher_kwh']) : null,
             isset($_POST['andere_eeg']) ? 'true' : 'false',
             trim($_POST['andere_eeg_name'] ?? '') ?: null,
-            $iban,
+            $iban ?: null,
             trim($_POST['member_bic'] ?? '') ?: null,
             trim($_POST['kontoinhaber'] ?? '') ?: null,
             trim($_POST['konto_adresse'] ?? '') ?: null,
@@ -644,6 +683,8 @@ $router->post('/:communityid/beitreten/formular', function ($params) {
             // sepa_signed_at: now() wie signed_at -- bis 06.11.2026 stand hier
             // date('Y-m-d H:i:s') (Ortszeit OHNE Zeitzone), Postgres las das als UTC und das
             // SEPA-Mandat erschien im PDF 1-2 h später (siehe migrate_20261107.sql).
+            trim($_POST['company_name'] ?? '') ?: null,
+            $uid ?: null,
         ]
     );
     $application = DB::fetchOne(

@@ -116,15 +116,18 @@ $paymentMeta = [
             [$psLabel, $psBadge] = $paymentMeta[$ps] ?? [$ps, 'gray'];
             $isReleased = ($inv['run_status'] ?? '') === 'done';
             $hasMandat  = trim((string)($inv['member_iban'] ?? '')) !== '' && trim((string)($inv['mandatsreferenz'] ?? '')) !== '';
+            // Ohne Mandat (Firmen, keine IBAN) zahlt das Mitglied per Überweisung -- gleicher Status, anderes Wort.
+            if (!$hasMandat && $ps === 'eingezogen') { $psLabel = icon('check') . ' Bezahlt'; }
           ?>
           <span class="badge badge-<?= $psBadge ?>" style="font-size:.72rem"><?= $psLabel ?></span>
           <?php if ($isReleased && $ps === 'offen'): ?>
             <?php if ($betrag > 0): ?>
               <form method="post" action="/portal/billing/invoices/<?= $inv['id'] ?>/mark-paid" style="display:inline"
-                    data-confirm="Rechnung als per SEPA eingezogen markieren? Bitte erst bestätigen, wenn die Lastschrift bei der Bank tatsächlich durchgelaufen ist.">
+                    data-confirm="<?= $hasMandat
+                        ? 'Rechnung als per SEPA eingezogen markieren? Bitte erst bestätigen, wenn die Lastschrift bei der Bank tatsächlich durchgelaufen ist.'
+                        : 'Rechnung als bezahlt markieren? Bitte erst bestätigen, wenn die Überweisung am Konto eingegangen ist.' ?>">
                 <input type="hidden" name="payment_status" value="eingezogen">
-                <button class="btn btn-tint-green" style="padding:.2rem .5rem;font-size:.7rem;margin-top:.25rem"
-                        <?= $hasMandat ? '' : 'disabled title="Kein SEPA-Mandat (IBAN/Mandatsreferenz fehlt)"' ?>><?= icon('check') ?> eingezogen</button>
+                <button class="btn btn-tint-green" style="padding:.2rem .5rem;font-size:.7rem;margin-top:.25rem"><?= icon('check') ?> <?= $hasMandat ? 'eingezogen' : 'bezahlt (Überweisung)' ?></button>
               </form>
             <?php elseif ($betrag < 0): ?>
               <form method="post" action="/portal/billing/invoices/<?= $inv['id'] ?>/mark-paid" style="display:inline"
@@ -152,7 +155,7 @@ $paymentMeta = [
             $mahnGebuehr = (float)($inv['mahn_gebuehr_summe_eur'] ?? 0);
             $offeneForderung = $isReleased && $betrag > 0 && !in_array($ps, ['eingezogen', 'ueberwiesen'], true);
           ?>
-          <?php if ($isReleased && $betrag > 0 && $ps === 'eingezogen'): ?>
+          <?php if ($isReleased && $betrag > 0 && $ps === 'eingezogen' && $hasMandat): ?>
             <form method="post" action="/portal/billing/invoices/<?= $inv['id'] ?>/ruecklastschrift" style="display:inline"
                   data-confirm="Rücklastschrift erfassen? Der Einzug gilt dann als fehlgeschlagen (Zahlung wieder offen).">
               <button class="btn btn-tint-amber" style="padding:.2rem .5rem;font-size:.7rem;margin-top:.25rem" title="SEPA-Einzug von der Bank zurückgebucht"><?= icon('warning-circle') ?> Rücklastschrift</button>

@@ -8,6 +8,12 @@ Einträge aus Cowork/Claude Chat liegen zusätzlich im Obsidian-Vault unter
 
 ---
 
+## 2026-12-26 13:30 — Claude Code — Claude Opus 5.5 (claude-opus-5-5)
+**Auftrag:** Randfälle aus einer Checkliste (Doppeltipp, leere/ungültige E-Mail, Riesentext, Leerzeichen-Passwort, Emoji) prüfen und die Lücken schließen; Firmen sollen ohne SEPA-Lastschrift (Firmenkonto) beitreten können, UID-Nummer im Online-Beitritt.
+**Verbesserter Prompt:** Schließe im Online-Beitritt Doppelabsenden, fehlende E-Mail-Formatprüfung, fehlende Server-Längengrenzen und Nur-Leerzeichen-Passwörter; ergänze Firma/UID: mit UID kein SEPA-Mandat, Hinweis auf Überweisung, IBAN nur bei Einspeisung, Übernahme in invoice_uid, keine Lastschrift für Firmen in Rechnung, Sammellastschrift, Vorabinfo und Bezugsvertrag.
+**Ergebnis:** Migration `migrate_20261226.sql`, Beitrittsformular/-handler, globale Doppeltipp-Sperre (`ui-actions.js`), `passwordPolicyError()`, `memberNeedsSepaMandate()`, Emoji-Filter in `texEscape()`, Bezugsvertrag-Absatz als Variable, „bezahlt (Überweisung)“ in der Rechnungsliste; Unit-, E2E- und Formular-POST-Tests grün.
+**Fehler/Lehre:** Review fand drei Folgefehler (Firmen-Rechnung nicht als bezahlt markierbar, SEPA-Absatz im Vertrag, Demo-Maskierung) -- bei Änderungen an der Zahlungsart alle Stellen prüfen, die `mandatsreferenz` lesen.
+
 ## 2026-12-20 14:55 — Claude Code — Claude Opus 5.5 (claude-opus-5-5)
 **Auftrag:** Klären, warum das Monitoring mehrmals täglich einen Ausfall der Plattform meldet, und den täglichen Neustart des Raspberry Pi abschalten, falls er nicht nötig ist.
 **Verbesserter Prompt:** „Das Monitoring meldet mehrmals täglich backend_down (503 vom nginx-Proxy). Finde mit Messungen am Pi (ohne sudo) und am Mac heraus, ob Pi, Container oder Netzwerk die Ursache sind, prüfe den Switch-Port in UniFi und dokumentiere Befund und Fix in docs/VORFAELLE.md.“
