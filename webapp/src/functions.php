@@ -725,12 +725,13 @@ function validateUid(string $uid): bool
 }
 
 /**
- * SEPA-Lastschrift nur mit IBAN und nur für Nicht-Firmen: Mitglieder mit UID-Nummer zahlen per
- * Überweisung auf Rechnung (unser Lastschrift-Vertrag gilt nicht für Firmenkonten).
+ * Zahlung per Überweisung statt SEPA-Lastschrift: nur Firmen (UID-Nummer), deren UID der Obmann
+ * geprüft hat ("Firma geprüft"). Unser Lastschrift-Vertrag gilt nicht für Firmenkonten; bis zur
+ * Prüfung gilt das unterschriebene Mandat wie bei allen.
  */
-function memberNeedsSepaMandate(string $iban, ?string $uid): bool
+function memberPaysByTransfer(?string $uid, ?string $companyVerifiedAt): bool
 {
-    return trim($iban) !== '' && trim((string)$uid) === '';
+    return trim((string)$uid) !== '' && !empty($companyVerifiedAt);
 }
 
 function texEscape(string $s): string

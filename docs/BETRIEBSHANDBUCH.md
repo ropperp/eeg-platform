@@ -1743,17 +1743,16 @@ docker compose up -d --build
 > ```
 > Rückfall: `sudo cp /etc/nginx/sites-available/70_stromfueralle.conf.bak-20261221 /etc/nginx/sites-available/70_stromfueralle.conf && sudo nginx -t && sudo systemctl reload nginx`.
 
-> **Einmalig nach dem Update vom 26.12.2026 -- Firma/UID im Online-Beitritt** (Migration `migrate_20261226.sql`).
+> **Einmalig nach dem Update vom 26.12.2026 -- Firma/UID im Online-Beitritt, „Firma geprüft“** (Migration `migrate_20261226.sql`).
 > ```bash
 > cd /opt/eeg-platform
-> # 1. Neuen Stand holen und Migration einspielen (nur zwei neue Spalten, idempotent)
+> # 1. Neuen Stand holen und Migration einspielen (vier neue Spalten, idempotent)
 > git pull origin main && docker compose exec -T timescaledb psql -U eeg -d eeg_platform < database/migrate_20261226.sql
-> # 2. Webapp neu bauen
-> docker compose up -d --build webapp
-> # 3. Erfolg prüfen: "healthy", Beitrittsformular zeigt die Felder Firma und UID-Nummer
-> docker compose ps webapp
+> # 2. Webapp und PDF-Dienst neu bauen (Vertragsvorlage bezugsvereinbarung.tex geändert)
+> docker compose up -d --build webapp latex-service
+> # 3. Erfolg prüfen: beide "healthy"
+> docker compose ps webapp latex-service
 > ```
-> Rückfall: `git revert <commit>` und Schritt 2 (die zwei Spalten können bleiben, sie stören nicht).
-> Hinweis: Bestehende Firmenmitglieder mit UID-Nummer werden ab jetzt nicht mehr per Lastschrift eingezogen,
-> sondern bekommen die Überweisungsbitte auf der Rechnung -- vor dem nächsten Abrechnungslauf kurz die
-> Mitgliederliste prüfen, ob die UID-Nummern stimmen.
+> Rückfall: `git revert <commit>` und Schritt 2 (die neuen Spalten können bleiben, sie stören nicht).
+> Hinweis: Niemand wird automatisch umgestellt -- Firmen zahlen erst nach „Firma geprüft“ per Überweisung.
+> Liegt eine angepasste `bezugsvereinbarung.tex` in `/opt/eeg/latex-templates/`, gewinnt sie (alter SEPA-Absatz für alle).

@@ -1201,7 +1201,7 @@ function createMemberRecord(string $communityId, array $f): array
         )['next'];
     }
     $iban = trim($f['member_iban'] ?? '');
-    $mandatsreferenz = memberNeedsSepaMandate($iban, $f['invoice_uid'] ?? null) ? 'S00000F' . date('Y') . 'A' . $kundennummer : null;
+    $mandatsreferenz = $iban !== '' ? 'S00000F' . date('Y') . 'A' . $kundennummer : null;
 
     DB::execute(
         'INSERT INTO members (

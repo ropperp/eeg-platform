@@ -546,8 +546,8 @@ function loadInvoiceForPdf(string $invoiceId): ?array
         'SELECT i.*, m.first_name, m.last_name, m.address, m.zip, m.city, m.invoice_uid,
                 m.salutation, m.titel_vor, m.titel_nach, m.company_name, m.invoice_name,
                 m.member_since,
-                -- Firmenmitglieder (UID) zahlen per Überweisung: Mandat zählt dort nie (memberNeedsSepaMandate()).
-                m.kundennummer, CASE WHEN COALESCE(length(trim(m.invoice_uid)), 0) = 0 THEN m.mandatsreferenz END AS mandatsreferenz, m.member_iban,
+                -- Geprüfte Firmen zahlen per Überweisung: Mandat zählt dort nicht (memberPaysByTransfer()).
+                m.kundennummer, CASE WHEN m.company_verified_at IS NULL OR COALESCE(length(trim(m.invoice_uid)), 0) = 0 THEN m.mandatsreferenz END AS mandatsreferenz, m.member_iban,
                 m.community_id AS member_community_id, m.user_id AS member_user_id,
                 br.quartal, br.period_from, br.period_to, br.status AS run_status, br.released_at,
                 c.name AS eeg_name, c.address AS eeg_address, c.iban AS eeg_iban, c.bic AS eeg_bic,
@@ -1747,7 +1747,7 @@ $router->post('/portal/members/:id/edit', function ($params) {
 
     // Mandatsreferenz erstmalig vergeben, sobald erstmals eine IBAN hinterlegt wird — danach unveränderlich
     $mandatsreferenz = $member['mandatsreferenz'];
-    if (memberNeedsSepaMandate($iban, $_POST['invoice_uid'] ?? null) && empty($mandatsreferenz)) {
+    if ($iban !== '' && empty($mandatsreferenz)) {
         $mandatsreferenz = 'S00000F' . date('Y') . 'A' . $member['kundennummer'];
     }
 
@@ -1792,9 +1792,17 @@ $router->post('/portal/members/:id/edit', function ($params) {
         $ivl = in_array($_POST['invoice_interval'], ['quarterly', 'yearly'], true) ? $_POST['invoice_interval'] : null;
         DB::execute('UPDATE members SET invoice_interval = ? WHERE id = ?', [$ivl, $params['id']]);
     }
+    if (!empty($_POST['company_verified_field'])) {
+        // Haken bleibt mit Datum der ersten Prüfung; ohne UID-Nummer gibt es keine geprüfte Firma.
+        DB::execute(
+            'UPDATE members SET company_verified_at = CASE WHEN ?::boolean AND COALESCE(length(trim(invoice_uid)), 0) > 0
+                 THEN COALESCE(company_verified_at, now()) END WHERE id = ?',
+            [!empty($_POST['company_verified']) ? 'true' : 'false', $params['id']]
+        );
+    }
     $memberAfter = DB::fetchOne('SELECT * FROM members WHERE id = ?', [$params['id']]);
     $memberChanges = auditDiff($member, $memberAfter ?? [], [
-        'invoice_interval' => 'Rechnungsintervall', 'salutation' => 'Anrede', 'titel_vor' => 'Titel (vorgestellt)', 'titel_nach' => 'Titel (nachgestellt)',
+        'invoice_interval' => 'Rechnungsintervall', 'company_verified_at' => 'Firma geprüft', 'salutation' => 'Anrede', 'titel_vor' => 'Titel (vorgestellt)', 'titel_nach' => 'Titel (nachgestellt)',
         'first_name' => 'Vorname', 'last_name' => 'Nachname',
         'company_name' => 'Firma', 'address' => 'Adresse', 'zip' => 'PLZ', 'city' => 'Ort', 'phone' => 'Telefon',
         'invoice_uid' => 'UID', 'member_iban' => 'IBAN', 'member_bic' => 'BIC', 'kontoinhaber' => 'Kontoinhaber',
@@ -2426,8 +2434,8 @@ function bezugsvereinbarungVars(array $member, array $community, ?array $tariff,
         'MITGLIED_UID_ZEILE'        => $member['invoice_uid'] ? 'UID-Nr.: ' . $member['invoice_uid'] : '',
         'MITGLIED_SEPA_MANDATSREFERENZ' => $member['mandatsreferenz'] ?? '--',
         'MITGLIED_IBAN'             => $member['member_iban'] ?? '--',
-        // Firmen (UID) zahlen per Überweisung, Privatmitglieder per SEPA-Mandat (Wortlaut unverändert).
-        'RAW_ZAHLUNGSWEISE_ABSATZ'  => !empty($member['invoice_uid'])
+        // Geprüfte Firmen zahlen per Überweisung, alle anderen per SEPA-Mandat (Wortlaut unverändert).
+        'RAW_ZAHLUNGSWEISE_ABSATZ'  => memberPaysByTransfer($member['invoice_uid'] ?? null, $member['company_verified_at'] ?? null)
             ? 'Der teilnehmende Netzbenutzer zahlt den jeweils fälligen Energiebezugspreis sowie den Mitgliedsbeitrag gemäß Punkt 3 per Überweisung innerhalb der auf der Rechnung angegebenen Frist; ein SEPA-Lastschriftmandat wird nicht erteilt.'
             : 'Der teilnehmende Netzbenutzer erteilt der EEG mit Unterfertigung dieser Vereinbarung ein SEPA-Lastschriftmandat (Mandatsreferenz \\textbf{'
                 . texEscape($member['mandatsreferenz'] ?? '--') . '}) und ermächtigt die EEG, den jeweils fälligen Energiebezugspreis sowie den Mitgliedsbeitrag gemäß Punkt 3 im Wege des SEPA-Lastschriftverfahrens von dem Konto mit der IBAN \\textbf{'
@@ -3501,7 +3509,7 @@ $router->get('/portal/billing/invoices', function () {
     DB::setCommunity($communityId);
     $invoices = DB::fetchAll(
         'SELECT i.*, br.quartal, br.status AS run_status, m.kundennummer, m.first_name, m.last_name,
-                m.company_name, m.email, m.member_iban, CASE WHEN COALESCE(length(trim(m.invoice_uid)), 0) = 0 THEN m.mandatsreferenz END AS mandatsreferenz, m.is_demo,
+                m.company_name, m.email, m.member_iban, CASE WHEN m.company_verified_at IS NULL OR COALESCE(length(trim(m.invoice_uid)), 0) = 0 THEN m.mandatsreferenz END AS mandatsreferenz, m.is_demo,
                 tx.tax_model AS eeg_tax_model, tx.tax_rate_percent AS eeg_tax_rate
          FROM invoices i
          JOIN billing_runs br ON br.id = i.billing_run_id
@@ -3957,7 +3965,7 @@ function sepaCollectionData(string $communityId, string $runId): array
         "SELECT i.rechnungsnummer, i.saldo_eur, br.quartal,
                 m.first_name, m.last_name, m.company_name, m.member_iban, m.member_bic,
                 m.address, m.zip, m.city,
-                CASE WHEN COALESCE(length(trim(m.invoice_uid)), 0) = 0 THEN m.mandatsreferenz END AS mandatsreferenz,
+                CASE WHEN m.company_verified_at IS NULL OR COALESCE(length(trim(m.invoice_uid)), 0) = 0 THEN m.mandatsreferenz END AS mandatsreferenz,
                 -- mandat_unterschrift_datum (siehe migrate_20261018.sql) hat Vorrang -- das
                 -- einzige Feld mit einem echten Formular/Schreibpfad dafür. sepa_mandate_date
                 -- bleibt als zweiter Fallback bestehen (seit migrate_20260808.sql vorhanden,
@@ -4116,7 +4124,7 @@ function sendSepaPrenotifications(string $communityId, string $runId): int
     $rows = DB::fetchAll(
         "SELECT i.id, i.rechnungsnummer, i.saldo_eur, br.quartal, br.period_from,
                 m.first_name, m.last_name, m.company_name, m.salutation, m.titel_vor,
-                m.email_anrede_mode, m.email, CASE WHEN COALESCE(length(trim(m.invoice_uid)), 0) = 0 THEN m.mandatsreferenz END AS mandatsreferenz, m.member_iban
+                m.email_anrede_mode, m.email, CASE WHEN m.company_verified_at IS NULL OR COALESCE(length(trim(m.invoice_uid)), 0) = 0 THEN m.mandatsreferenz END AS mandatsreferenz, m.member_iban
            FROM invoices i
            JOIN billing_runs br ON br.id = i.billing_run_id
            JOIN members m ON m.id = i.member_id
@@ -4687,7 +4695,7 @@ $router->get('/portal/applications/:id/formular', function ($params) {
     $consentBlock = onlineBeitrittConsentLatex($a, $community);
     $consentVersionA = $consentBlock['version'];
     $sepaAssets = [];
-    if (memberNeedsSepaMandate($a['iban'] ?? '', $a['uid_number'] ?? null)) {
+    if (trim($a['iban'] ?? '') !== '') {
         $sepaSigBox = '';
         if (!empty($a['sepa_signature_image'])) {
             $sepaAssets['sepa_unterschrift.png'] = $a['sepa_signature_image'];
@@ -4716,11 +4724,7 @@ $router->get('/portal/applications/:id/formular', function ($params) {
     } else {
         $sepaBlock =
             '\\begin{tcolorbox}[colback=egreenlight, colframe=egreen, boxrule=0.6pt, arc=2pt, left=7pt, right=7pt, top=4pt, bottom=4pt]' . "\n"
-            . (!empty($a['uid_number'])
-                ? '\\small Firmenmitglied ' . texEscape(trim(($a['company_name'] ?? '') . ' (UID ' . $a['uid_number'] . ')'))
-                    . ': Zahlung per Überweisung auf Rechnung, kein SEPA-Lastschriftmandat.'
-                    . (trim($a['iban'] ?? '') !== '' ? ' Konto für Gutschriften: IBAN ' . texEscape($a['iban']) . '.' : '')
-                : '\\small Es wurde keine SEPA-Lastschrift vereinbart (keine IBAN angegeben).') . "\n"
+            . '\\small Es wurde keine SEPA-Lastschrift vereinbart (keine IBAN angegeben).' . "\n"
             . '\\end{tcolorbox}';
     }
 
@@ -4794,6 +4798,9 @@ $router->post('/portal/applications/:id/approve', function ($params) {
     if (!empty($application['invoice_interval'])) {
         DB::execute('UPDATE members SET invoice_interval = ? WHERE id = ?', [$application['invoice_interval'], $result['member_id']]);
     }
+    if (!empty($application['company_verified_at'])) {
+        DB::execute('UPDATE members SET company_verified_at = ? WHERE id = ?', [$application['company_verified_at'], $result['member_id']]);
+    }
 
     // Vom Antragsteller angegebene Zählpunkte übernehmen, damit sie nicht händisch
     // nachgetragen werden müssen. Zählernummer (Ausleseeinheit) bleibt bewusst leer --
@@ -4851,6 +4858,23 @@ $router->post('/portal/applications/:id/approve', function ($params) {
     }
 
     header('Location: /portal/members/' . $memberIdForRedirect . '?success=1');
+    exit;
+});
+
+/** "Firma geprüft": UID-Nummer stimmt mit den Firmendaten überein -> nach Freigabe Überweisung statt Lastschrift. */
+$router->post('/portal/applications/:id/company-verified', function ($params) {
+    Auth::requireLogin(); $communityId = Auth::requireManagerCommunity();
+    DB::setCommunity($communityId);
+    $application = DB::fetchOne(
+        "SELECT id, uid_number FROM membership_applications WHERE id = ? AND community_id = ? AND status = 'pending'",
+        [$params['id'], $communityId]
+    );
+    if (!$application || trim((string)$application['uid_number']) === '') { http_response_code(404); echo 'Nicht gefunden'; return; }
+    $verified = ($_POST['verified'] ?? '') === '1';
+    DB::execute('UPDATE membership_applications SET company_verified_at = ' . ($verified ? 'now()' : 'NULL') . ' WHERE id = ?', [$application['id']]);
+    logAudit($communityId, 'application.company_verified', 'membership_application', $application['id'],
+        $verified ? 'Firma geprüft (UID ' . $application['uid_number'] . ')' : 'Firmenprüfung zurückgenommen');
+    header('Location: /portal/applications/' . $application['id'] . '?success=' . urlencode($verified ? 'Firma als geprüft markiert.' : 'Firmenprüfung zurückgenommen.'));
     exit;
 });
 

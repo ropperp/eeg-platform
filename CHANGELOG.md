@@ -21,11 +21,12 @@ getesteter Stand deployen oder dorthin zurückrollen (siehe „Bestimmte Version
 Änderungen, die noch keinem Versions-Tag zugeordnet sind, sammeln sich hier.
 
 ### Neu
-- Online-Beitritt: Felder **Firma** und **UID-Nummer**. Mit UID-Nummer gilt der Antrag als Firmenmitglied:
-  SEPA-Mandat und dessen Unterschrift entfallen, ein Hinweis erklärt die Zahlung per Überweisung auf Rechnung,
-  die IBAN ist nur noch bei Einspeisung (Auszahlung der Vergütung) Pflicht. Firma/UID werden bei der Freigabe
-  übernommen. Mitglieder mit UID bekommen keine Mandatsreferenz und fallen aus Sammellastschrift und
-  SEPA-Vorabinfo heraus; die Rechnung zeigt die Überweisungsbitte (auch für bestehende Firmenmitglieder).
+- Online-Beitritt: Felder **Firma** und **UID-Nummer**. Mit UID-Nummer erscheint ein Hinweis, dass Firmenkonten
+  nicht per Lastschrift gehen; IBAN und SEPA-Mandat bleiben trotzdem Pflicht.
+- **„Firma geprüft“** (Neuanmeldung und Mitglied bearbeiten): erst nach der händischen UID-Prüfung zahlt das
+  Mitglied per Überweisung auf Rechnung, fällt aus Sammellastschrift und SEPA-Vorabinfo, die Rechnung zeigt die
+  Überweisungsbitte, der Bezugsvertrag den Überweisungs-Absatz, die Rechnungsliste den Knopf
+  „bezahlt (Überweisung)“. Bis dahin gilt das unterschriebene Mandat wie bei allen.
 
 ### Behoben
 - Doppeltes Absenden: POST-Formulare gehen nur einmal raus (Sperre in `ui-actions.js`), ein doppelt

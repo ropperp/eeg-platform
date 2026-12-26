@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Firmenmitglieder (UID-Nummer) zahlen per Überweisung statt SEPA-Lastschrift, 26.12.2026.
+// Firmenmitglieder (UID-Nummer, vom Obmann geprüft) zahlen per Überweisung statt SEPA-Lastschrift, 26.12.2026.
 
 test('normalizeUid: Leerzeichen/Punkte weg, Großbuchstaben', function () {
     assertSame('ATU12345678', normalizeUid(' atu 1234.5678 '));
@@ -17,11 +17,11 @@ test('validateUid: AT streng (ATU + 8 Ziffern), andere EU-Länder grob', functio
     assertFalse(validateUid('12345'));
 });
 
-test('memberNeedsSepaMandate: nur mit IBAN und ohne UID', function () {
-    assertTrue(memberNeedsSepaMandate('AT611904300234573201', null));
-    assertTrue(memberNeedsSepaMandate('AT611904300234573201', ''));
-    assertFalse(memberNeedsSepaMandate('AT611904300234573201', 'ATU12345678'));
-    assertFalse(memberNeedsSepaMandate('', null));
+test('memberPaysByTransfer: nur mit UID UND geprüft', function () {
+    assertFalse(memberPaysByTransfer(null, null));
+    assertFalse(memberPaysByTransfer('ATU12345678', null), 'ungeprüfte Firma bleibt bei SEPA');
+    assertFalse(memberPaysByTransfer('', '2026-12-26 10:00:00+01'), 'Haken ohne UID zählt nicht');
+    assertTrue(memberPaysByTransfer('ATU12345678', '2026-12-26 10:00:00+01'));
 });
 
 test('texEscape: Emoji werden entfernt, Umlaute bleiben', function () {

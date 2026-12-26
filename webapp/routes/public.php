@@ -503,10 +503,9 @@ $router->post('/:communityid/beitreten/formular', function ($params) {
             return;
         }
     }
-    // Mit UID-Nummer = Firmenmitglied: kein SEPA-Mandat, Zahlung per Überweisung auf Rechnung.
+    // UID-Nummer nur als Angabe: Umstellung auf Überweisung erst nach Prüfung durch den Obmann.
     $uid = normalizeUid($_POST['uid_number'] ?? '');
-    $isCompany = $uid !== '';
-    if ($isCompany && !validateUid($uid)) {
+    if ($uid !== '' && !validateUid($uid)) {
         $error = 'Die UID-Nummer ist ungültig (österreichisches Format: ATU und 8 Ziffern).';
         require ROOT . '/src/views/pages/beitreten_formular.php';
         return;
@@ -562,15 +561,12 @@ $router->post('/:communityid/beitreten/formular', function ($params) {
     // es leer. Der SEPA-Mandatstext fällt bei leerem Feld auf first_name/last_name zurück (siehe
     // 'Kontoinhaber:in: ' . texEscape($a['kontoinhaber'] ?: ...) in renderContractPdf()).
     $iban = trim($_POST['member_iban'] ?? '');
-    // Firmen ohne Einspeisung zahlen per Überweisung -- dann braucht es keine Bankverbindung.
-    if ($iban === '' && $isCompany && empty($_POST['einspeisung_gewuenscht'])) {
-        // ok
-    } elseif ($iban === '') {
+    if ($iban === '') {
         $error = 'Bitte eine IBAN angeben -- ohne Bankverbindung können weder Einspeisevergütungen ausbezahlt noch Rechnungsbeträge per SEPA-Lastschrift eingezogen werden.';
         require ROOT . '/src/views/pages/beitreten_formular.php';
         return;
     }
-    if ($iban !== '' && !validateIban($iban)) {
+    if (!validateIban($iban)) {
         $error = 'Die eingegebene IBAN ist ungültig (Prüfsumme stimmt nicht).';
         require ROOT . '/src/views/pages/beitreten_formular.php';
         return;
@@ -613,8 +609,8 @@ $router->post('/:communityid/beitreten/formular', function ($params) {
         require ROOT . '/src/views/pages/beitreten_formular.php';
         return;
     }
-    $sepaSignature = $isCompany ? null : ($_POST['sepa_signature_image'] ?? '');
-    if (!$isCompany && !str_starts_with($sepaSignature, 'data:image/png;base64,')) {
+    $sepaSignature = $_POST['sepa_signature_image'] ?? '';
+    if (!str_starts_with($sepaSignature, 'data:image/png;base64,')) {
         $error = 'Bitte unterschreiben Sie zusätzlich das SEPA-Lastschriftmandat.';
         require ROOT . '/src/views/pages/beitreten_formular.php';
         return;
@@ -627,7 +623,7 @@ $router->post('/:communityid/beitreten/formular', function ($params) {
         "SELECT id FROM membership_applications WHERE community_id = ? AND email = ? AND status = 'pending'
            AND created_at > now() - interval '10 minutes'
            AND first_name = ? AND last_name = ? AND iban IS NOT DISTINCT FROM ? AND uid_number IS NOT DISTINCT FROM ?",
-        [$communityId, $email, trim($_POST['first_name']), trim($_POST['last_name']), $iban ?: null, $uid ?: null]
+        [$communityId, $email, trim($_POST['first_name']), trim($_POST['last_name']), $iban, $uid ?: null]
     )) {
         header('Location: /' . strtolower($community['marktpartner_id']) . '/beitreten/danke');
         exit;
@@ -645,7 +641,7 @@ $router->post('/:communityid/beitreten/formular', function ($params) {
             zustimmung_email_kommunikation, zustimmung_datenschutz, zustimmung_agb, consent_version,
             signature_image, signed_at, signer_ip, sepa_signature_image, sepa_signed_at,
             company_name, uid_number
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now(), ?, ?, ' . ($isCompany ? 'NULL' : 'now()') . ', ?, ?)',
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now(), ?, ?, now(), ?, ?)',
         [
             $communityId,
             $_POST['salutation'] ?? null,
@@ -671,7 +667,7 @@ $router->post('/:communityid/beitreten/formular', function ($params) {
             ($_POST['speicher_kwh'] ?? '') !== '' ? (float)str_replace(',', '.', $_POST['speicher_kwh']) : null,
             isset($_POST['andere_eeg']) ? 'true' : 'false',
             trim($_POST['andere_eeg_name'] ?? '') ?: null,
-            $iban ?: null,
+            $iban,
             trim($_POST['member_bic'] ?? '') ?: null,
             trim($_POST['kontoinhaber'] ?? '') ?: null,
             trim($_POST['konto_adresse'] ?? '') ?: null,

@@ -211,19 +211,18 @@ ob_start();
     <div class="card" style="margin-bottom:1.5rem">
       <h3 style="margin-bottom:1rem">Bankverbindung (für SEPA-Lastschrift/Überweisung)</h3>
       <p id="company-payment-hint" class="alert alert-warning" style="font-size:.85rem;margin-bottom:1rem" hidden>
-        Bei einem Firmenkonto ist ein SEPA-Lastschrifteinzug nicht möglich. Sie erhalten Ihre Rechnungen
-        deshalb zur Zahlung per Überweisung.
-        <span id="company-iban-optional">Eine Bankverbindung brauchen wir nur, wenn Sie Strom einspeisen
-        (für die Auszahlung der Einspeisevergütung).</span>
+        Bei einem Firmenkonto ist ein SEPA-Lastschrifteinzug nicht möglich. Bitte füllen Sie Bankverbindung und
+        SEPA-Mandat trotzdem aus: Sobald wir Ihre UID-Nummer geprüft haben, erhalten Sie Ihre Rechnungen zur
+        Zahlung per Überweisung.
       </p>
-      <p id="private-payment-hint" style="font-size:.8rem;color:var(--gray-600);margin-bottom:1rem">
+      <p style="font-size:.8rem;color:var(--gray-600);margin-bottom:1rem">
         Pflichtangabe: wir brauchen Ihre Bankverbindung sowohl für die Auszahlung von
         Einspeisevergütungen als auch für den Einzug von Mitgliedsbeitrag/Rechnungsbeträgen per
         SEPA-Lastschrift.
       </p>
       <div class="grid-2">
         <div class="form-group">
-          <label>IBAN <span style="color:#ef4444" id="iban-required-star">*</span></label>
+          <label>IBAN <span style="color:#ef4444">*</span></label>
           <input type="text" name="member_iban" id="member_iban" required placeholder="AT61 1904 3002 3457 3201" value="<?= htmlspecialchars($d['member_iban'] ?? '') ?>">
           <div id="iban-feedback" style="font-size:.78rem;margin-top:.35rem;min-height:1.1em"></div>
         </div>
@@ -532,33 +531,20 @@ function toggleTitelOther(which) {
       alert('Bitte unterschreiben Sie die Beitrittserklärung im Unterschriftsfeld.');
       return;
     }
-    if (!isCompany() && !sepaSigPad.state.hasSignature) {
+    if (!sepaSigPad.state.hasSignature) {
       e.preventDefault();
       alert('Bitte unterschreiben Sie zusätzlich das SEPA-Lastschriftmandat.');
       return;
     }
     document.getElementById('signature_image').value = trimSignatureCanvas(sigPad.canvas);
-    document.getElementById('sepa_signature_image').value = isCompany() ? '' : trimSignatureCanvas(sepaSigPad.canvas);
+    document.getElementById('sepa_signature_image').value = trimSignatureCanvas(sepaSigPad.canvas);
   });
 
-  // UID-Nummer = Firmenmitglied: kein SEPA-Mandat (Firmenkonten gehen nicht per Lastschrift),
-  // Zahlung per Überweisung. IBAN nur noch für die Auszahlung bei Einspeisung Pflicht.
+  // UID-Nummer eingetragen: Hinweis, dass nach der Prüfung auf Überweisung umgestellt wird.
   const uidInput = document.getElementById('uid_number');
-  const einspeisungBox = document.getElementById('einspeisung_gewuenscht');
-  function isCompany() { return uidInput.value.trim() !== ''; }
-  function updateCompanyMode() {
-    const company = isCompany();
-    const ibanNeeded = !company || einspeisungBox.checked;
-    document.getElementById('company-payment-hint').hidden = !company;
-    document.getElementById('company-iban-optional').hidden = einspeisungBox.checked;
-    document.getElementById('private-payment-hint').hidden = company;
-    document.getElementById('sepa-card').hidden = company;
-    document.getElementById('member_iban').required = ibanNeeded;
-    document.getElementById('iban-required-star').hidden = !ibanNeeded;
-  }
-  uidInput.addEventListener('input', updateCompanyMode);
-  einspeisungBox.addEventListener('change', updateCompanyMode);
-  updateCompanyMode();
+  function updateCompanyHint() { document.getElementById('company-payment-hint').hidden = uidInput.value.trim() === ''; }
+  uidInput.addEventListener('input', updateCompanyHint);
+  updateCompanyHint();
 })();
 </script>
 

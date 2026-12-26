@@ -1666,7 +1666,7 @@ $router->post('/api/v1/manager/members/:id', function ($params) {
     }
 
     $mandatsreferenz = $member['mandatsreferenz'];
-    if (memberNeedsSepaMandate($iban, $body['invoice_uid'] ?? null) && empty($mandatsreferenz)) {
+    if ($iban !== '' && empty($mandatsreferenz)) {
         $mandatsreferenz = 'S00000F' . date('Y') . 'A' . $member['kundennummer'];
     }
 

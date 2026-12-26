@@ -321,6 +321,15 @@ ob_start();
       <input type="text" name="invoice_uid" placeholder="ATU12345678"
              value="<?= htmlspecialchars($m['invoice_uid'] ?? $_POST['invoice_uid'] ?? '') ?>">
     </div>
+    <?php if (isset($member)): ?>
+      <input type="hidden" name="company_verified_field" value="1">
+      <label style="display:flex;gap:.5rem;align-items:flex-start;font-size:.85rem">
+        <input type="checkbox" name="company_verified" value="1" style="width:auto;margin-top:.2rem" <?= !empty($m['company_verified_at']) ? 'checked' : '' ?>>
+        <span><strong>Firma geprüft</strong> (UID-Nummer passt zu den Firmendaten, z. B. per
+          <a href="https://ec.europa.eu/taxation_customs/vies/" target="_blank" rel="noopener">VIES</a>):
+          zahlt per Überweisung auf Rechnung und fällt aus der Sammellastschrift. Wirkt nur mit UID-Nummer.</span>
+      </label>
+    <?php endif; ?>
   </div>
 
   <?php if (!isset($member)): ?>

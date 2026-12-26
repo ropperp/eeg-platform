@@ -70,8 +70,24 @@ ob_start();
   <div class="card">
     <h3 style="margin-bottom:1rem">Bankverbindung</h3>
     <?php if (!empty($a['uid_number'])): ?>
-      <p class="alert alert-warning" style="font-size:.85rem">Firmenmitglied <?= htmlspecialchars(trim(($a['company_name'] ?? '') . ' (UID ' . $a['uid_number'] . ')')) ?>:
-        Zahlung per Überweisung auf Rechnung, kein SEPA-Lastschriftmandat.</p>
+      <div class="alert alert-warning" style="font-size:.85rem">
+        <strong>Firma:</strong> <?= htmlspecialchars(trim(($a['company_name'] ?? '') . ' (UID ' . $a['uid_number'] . ')')) ?><br>
+        <?php if (!empty($a['company_verified_at'])): ?>
+          <?= icon('check-circle') ?> Firma geprüft am <?= htmlspecialchars(fmtVienna($a['company_verified_at'], 'd.m.Y')) ?>:
+          zahlt per Überweisung auf Rechnung, nicht in der Sammellastschrift.
+        <?php else: ?>
+          Noch nicht geprüft: bis dahin gilt das SEPA-Mandat. Firmenkonten gehen nicht per Lastschrift --
+          UID-Nummer und Firmendaten prüfen (z. B. <a href="https://ec.europa.eu/taxation_customs/vies/" target="_blank" rel="noopener">EU-UID-Prüfung VIES</a>), dann „Firma geprüft“.
+        <?php endif; ?>
+        <?php if ($a['status'] === 'pending'): ?>
+          <form method="post" action="/portal/applications/<?= $a['id'] ?>/company-verified" style="margin-top:.5rem"
+                <?= empty($a['company_verified_at']) ? 'data-confirm="UID-Nummer geprüft? Das Mitglied zahlt dann per Überweisung auf Rechnung statt per SEPA-Lastschrift."' : '' ?>>
+            <input type="hidden" name="verified" value="<?= empty($a['company_verified_at']) ? '1' : '0' ?>">
+            <button type="submit" class="btn <?= empty($a['company_verified_at']) ? 'btn-primary' : '' ?>" style="font-size:.8rem">
+              <?= empty($a['company_verified_at']) ? icon('check') . ' Firma geprüft' : 'Prüfung zurücknehmen' ?></button>
+          </form>
+        <?php endif; ?>
+      </div>
     <?php endif; ?>
     <table>
       <tr><th>IBAN</th><td><?= htmlspecialchars($a['iban'] ?? '—') ?></td></tr>

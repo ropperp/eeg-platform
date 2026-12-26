@@ -3,7 +3,7 @@
 # Testdaten aus tests/e2e/seed.sql. Normalerweise über tests/e2e/run.sh (make test-e2e, CI-Job e2e).
 #   BASE=http://localhost:18100 bash tests/e2e/app_flows_test.sh
 # Prüft: Login + Session-Erneuerung, falsches Passwort, 2FA-Pflicht, Logout, CSRF, Rollenrechte,
-# Platform-Admin ohne EEG, Mandantentrennung per HTTP, App-API mit Token, Beitrittsformular,
+# Platform-Admin ohne EEG, Mandantentrennung per HTTP, App-API mit Token, Beitrittsformular (Firma, Doppeltipp),
 # EDA-Upload über den Worker (Job -> Status -> Ergebnisseite).
 set -uo pipefail
 export LC_ALL=C
@@ -115,6 +115,34 @@ check "unbekannte Funktionsseite: 404" "$CODE" "404"
 req pub $MAIN GET /rc108175/beitreten/formular
 check "Beitrittsformular erreichbar" "$CODE" "200"
 contains "  ... mit Zustimmungstexten" "$BODY" "zustimmungen"
+
+echo "Beitritt als Firma, Doppeltipp, „Firma geprüft“"
+CV=$(grep -oE 'name="consent_version" value="[^"]*"' <<<"$BODY" | sed -E 's/.*value="([^"]*)"/\1/')
+join_firma() { req pub $MAIN POST /rc108175/beitreten/formular --data-urlencode "csrf_token=$(token pub)" \
+  -d first_name=Erika -d last_name=Firmentest -d email=e2e-firma@example.invalid -d "address=Weg 3" -d zip=9560 -d city=Feldkirchen \
+  -d "company_name=E2E GmbH" -d "uid_number=atu 12345678" -d bezug_gewuenscht=1 -d member_iban=AT611904300234573201 \
+  -d zustimmung_mitgliedschaft=1 -d zustimmung_vollmacht=1 -d zustimmung_widerrufsfrist=1 -d zustimmung_email_kommunikation=1 \
+  -d zustimmung_datenschutz=1 -d zustimmung_agb=1 --data-urlencode "consent_version=$CV" "$@" \
+  --data-urlencode "signature_image=data:image/png;base64,iVBORw0KGgo=" --data-urlencode "sepa_signature_image=data:image/png;base64,iVBORw0KGgo="; }
+join_firma -d email=kaputt
+contains "ungültige E-Mail wird abgelehnt" "$BODY" "gültige E-Mail-Adresse"
+join_firma
+check "Firmenantrag mit UID und SEPA-Mandat geht durch" "$CODE" "302"
+join_firma
+check "  ... doppelt abgeschickt: ebenfalls Danke-Seite" "$CODE" "302"
+req mgr $PORTAL GET /portal/applications
+check "  ... aber nur ein Antrag angelegt" "$(grep -c 'Erika Firmentest' <<<"$BODY")" "1"
+APP=$(grep -oE '/portal/applications/[0-9a-f-]{36}' <<<"$BODY" | while read -r u; do req mgr $PORTAL GET "$u"; grep -q 'Firmentest' <<<"$BODY" && { echo "$u"; break; }; done)
+req mgr $PORTAL GET "$APP"
+contains "  ... Antrag zeigt UID und Knopf „Firma geprüft“" "$BODY" "ATU12345678"
+req mgr $PORTAL POST "$APP/company-verified" --data-urlencode "csrf_token=$(token mgr)" -d verified=1
+req mgr $PORTAL GET "$APP"
+contains "  ... nach dem Klick als geprüft markiert" "$BODY" "Firma geprüft am"
+req mgr $PORTAL POST "$APP/approve" --data-urlencode "csrf_token=$(token mgr)" -d email_anrede_mode=auto
+MID=$(grep -oE '/portal/members/[0-9a-f-]{36}' <<<"$LOC $BODY" | head -1)
+req mgr $PORTAL GET "$MID/edit"
+contains "  ... Mitglied übernimmt UID" "$BODY" "ATU12345678"
+if grep -qE 'name="company_verified" value="1"[^>]*checked' <<<"$BODY"; then ok "  ... und „Firma geprüft“"; else bad "  ... und „Firma geprüft“"; fi
 
 echo "EDA-Import über den Worker"
 printf 'keine Excel-Datei' > "$T/kaputt.xlsx"; printf 'x' > "$T/text.txt"
