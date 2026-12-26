@@ -169,3 +169,33 @@ sudo certbot --nginx -d auth.stromfueralle.at
 Keycloak baut seine Adressen aus `KC_HOSTNAME=https://auth.<DOMAIN>`; `X-Forwarded-Proto https` ist trotzdem
 nötig, damit Cookies als `Secure` gesetzt werden.
 
+
+### Unbekannte Hostnamen abweisen, HSTS für admin (seit 26.12.2026)
+
+Ohne eigenen Standard-Server beantwortet nginx Anfragen an fremde Namen (oder an die nackte IP) mit der
+Debian-Standardseite bzw. dem Zertifikat des alphabetisch ersten Servers -- das verrät weitere Dienste auf
+demselben Proxy. Datei `/etc/nginx/sites-available/00_default_reject.conf`:
+
+```nginx
+# Fremde Hostnamen / nackte IP: keine Antwort (HTTP) bzw. TLS-Handshake abbrechen (kein Zertifikat sichtbar).
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    return 444;
+}
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    server_name _;
+    ssl_reject_handshake on;
+}
+```
+
+Dazu die Debian-Datei `sites-enabled/default` deaktivieren (sonst „duplicate default server“). Im 443-Block von
+`71_admin_stromfueralle.conf`: `add_header Strict-Transport-Security "max-age=31536000" always;`.
+Hinweis: Alle Zertifikatsnamen stehen ohnehin öffentlich in den Certificate-Transparency-Logs -- Verstecken
+ersetzt nicht, interne Dienste per `allow`/`deny` auf das LAN zu beschränken.
+
+Post-Quanten-Schlüsselaustausch (`ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;`) braucht nginx mit
+OpenSSL ≥ 3.5; der Proxy hat (26.12.2026) OpenSSL 3.0 → erst nach System-Update möglich.
